@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Map – TravelStop</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ══════════════════════════════════════════
+       MAP PAGE – Light Professional Theme
+       Google Maps / MakeMyTrip inspired layout
+    ══════════════════════════════════════════ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:        #f7f8fa;
+      --surface:   #ffffff;
+      --border:    #e4e8ef;
+      --text:      #1a1f2e;
+      --text2:     #5a6478;
+      --text3:     #9aa3b2;
+      --primary:   #1a56db;
+      --amber:     #e8930a;
+      --teal:      #0891b2;
+      --green:     #059669;
+      --radius:    10px;
+      --sidebar-w: 360px;
+      --nav-h:     56px;
+      --shadow-sm: 0 1px 4px rgba(0,0,0,.08);
+      --shadow-md: 0 4px 16px rgba(0,0,0,.10);
+    }
+
+    html, body { height: 100%; overflow: hidden; font-family: 'Poppins', sans-serif; background: var(--bg); color: var(--text); }
+
+    /* ── TOPBAR ───────────────────────────── */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 1rem;
+      padding: 0 1.25rem;
+      z-index: 1000;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-brand {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700; font-size: 1.15rem;
+      color: var(--text); text-decoration: none;
+      white-space: nowrap;
+    }
+    .topbar-brand span { color: var(--primary); }
+
+    .topbar-divider { width: 1px; height: 24px; background: var(--border); }
+
+    .topbar-route {
+      font-size: .9rem; font-weight: 600; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      max-width: 360px;
+    }
+    .topbar-route .arrow { color: var(--text3); margin: 0 .4rem; }
+
+    .topbar-spacer { flex: 1; }
+
+    .topbar-links { display: flex; gap: .75rem; align-items: center; }
+    .topbar-links a {
+      font-size: .85rem; font-weight: 500;
+      color: var(--text2); text-decoration: none;
+      padding: .35rem .75rem; border-radius: 6px;
+      transition: background .15s, color .15s;
+    }
+    .topbar-links a:hover { background: var(--bg); color: var(--text); }
+    .topbar-links a.btn-top {
+      background: var(--primary); color: #fff;
+      font-weight: 600;
+    }
+    .topbar-links a.btn-top:hover { background: #1648c0; }
+
+    .back-btn {
+      display: flex; align-items: center; gap: .4rem;
+      font-size: .85rem; font-weight: 500; color: var(--text2);
+      text-decoration: none; padding: .35rem .65rem;
+      border-radius: 6px; border: 1px solid var(--border);
+      transition: all .15s; white-space: nowrap;
+    }
+    .back-btn:hover { background: var(--bg); color: var(--text); }
+    .back-btn svg { flex-shrink: 0; }
+
+    /* ── LAYOUT ───────────────────────────── */
+    .map-layout {
+      position: fixed;
+      top: var(--nav-h); left: 0; right: 0; bottom: 0;
+      display: flex;
+    }
+
+    /* ── SIDEBAR ──────────────────────────── */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar-head {
+      padding: 1.1rem 1.25rem .9rem;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .sidebar-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.05rem; font-weight: 700; color: var(--text);
+      margin-bottom: .2rem;
+      display: flex; align-items: center; gap: .5rem;
+    }
+    .sidebar-title .route-icon {
+      width: 28px; height: 28px; border-radius: 6px;
+      background: #eff6ff; color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .sidebar-subtitle {
+      font-size: .78rem; color: var(--text3); margin-left: 36px;
+    }
+
+    /* ── FILTER PILLS ─────────────────────── */
+    .filter-row {
+      display: flex; gap: .5rem;
+      padding: .85rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      overflow-x: auto;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+
+    .fpill {
+      display: flex; align-items: center; gap: .35rem;
+      padding: .38rem .85rem;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: .78rem; font-weight: 600;
+      color: var(--text2);
+      cursor: pointer; white-space: nowrap;
+      transition: all .15s;
+    }
+    .fpill .dot { width: 7px; height: 7px; border-radius: 50%; }
+    .fpill:hover { border-color: #aab; }
+
+    .fpill.active-all   { background: var(--text); border-color: var(--text); color: #fff; }
+    .fpill.active-wash  { background: #eff6ff; border-color: var(--primary); color: var(--primary); }
+    .fpill.active-food  { background: #f0fdf4; border-color: var(--green);   color: var(--green);   }
+    .fpill.active-rest  { background: #fffbeb; border-color: var(--amber);   color: var(--amber);   }
+
+    /* ── STOP STRIP ───────────────────────── */
+    .stop-strip {
+      padding: .85rem 1.25rem .75rem;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      display: none;
+    }
+    .stop-strip-label {
+      font-size: .7rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .7px;
+      color: var(--text3); margin-bottom: .6rem;
+    }
+    .stop-nodes {
+      display: flex; align-items: center; gap: 0;
+      overflow-x: auto; padding-bottom: 2px;
+    }
+    .stop-nodes::-webkit-scrollbar { height: 3px; }
+    .stop-nodes::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .snode {
+      display: flex; flex-direction: column; align-items: center;
+      gap: .3rem; min-width: 64px; cursor: pointer;
+    }
+    .snode-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 2px var(--primary);
+      transition: transform .15s;
+    }
+    .snode:hover .snode-dot { transform: scale(1.4); }
+    .snode-label {
+      font-size: .65rem; color: var(--text2); text-align: center;
+      line-height: 1.3; font-weight: 500;
+    }
+    .snode-line { flex: 1; height: 2px; background: #dbeafe; min-width: 20px; }
+
+    /* ── PLACE LIST ───────────────────────── */
+    .sidebar-scroll {
+      flex: 1; overflow-y: auto;
+      padding: .75rem 1rem;
+    }
+    .sidebar-scroll::-webkit-scrollbar { width: 4px; }
+    .sidebar-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .list-section-label {
+      font-size: .7rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .7px;
+      color: var(--text3); margin: .5rem .25rem .6rem;
+    }
+
+    .place-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: .9rem 1rem;
+      margin-bottom: .6rem;
+      cursor: pointer;
+      transition: border-color .15s, box-shadow .15s, transform .15s;
+      position: relative;
+    }
+    .place-card:hover {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-md);
+      transform: translateX(2px);
+    }
+    .place-card.highlighted {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26,86,219,.12);
+    }
+
+    .card-top { display: flex; align-items: flex-start; gap: .65rem; }
+    .card-icon {
+      width: 34px; height: 34px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: .9rem;
+    }
+    .icon-washroom { background: #eff6ff; }
+    .icon-food     { background: #f0fdf4; }
+    .icon-rest     { background: #fffbeb; }
+
+    .card-info { flex: 1; min-width: 0; }
+    .card-name {
+      font-size: .9rem; font-weight: 600; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin-bottom: .25rem;
+    }
+    .card-meta { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+
+    .type-badge {
+      font-size: .68rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .5px;
+      padding: .18rem .55rem; border-radius: 4px;
+    }
+    .badge-washroom { background: #dbeafe; color: #1d4ed8; }
+    .badge-food     { background: #d1fae5; color: #065f46; }
+    .badge-rest_stop{ background: #fef3c7; color: #92400e; }
+
+    .card-rating {
+      display: flex; align-items: center; gap: .25rem;
+      font-size: .78rem; font-weight: 500; color: var(--text2);
+    }
+    .star-icon { color: #f59e0b; font-size: .8rem; }
+
+    .card-feedback {
+      margin-top: .65rem;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text2);
+      padding: .32rem .75rem;
+      border-radius: 6px;
+      font-size: .75rem; font-weight: 500;
+      cursor: pointer; width: 100%;
+      transition: all .15s;
+      font-family: 'Poppins', sans-serif;
+    }
+    .card-feedback:hover { border-color: var(--primary); color: var(--primary); background: #eff6ff; }
+
+    .card-actions { display: flex; gap: .5rem; margin-top: .65rem; }
+    .card-actions button { flex: 1; padding: .32rem .6rem; border-radius: 6px;
+      font-size: .74rem; font-weight: 500; cursor: pointer;
+      font-family: "Poppins", sans-serif; transition: all .15s;
+      display: flex; align-items: center; justify-content: center; gap: .3rem; }
+    .card-direction {
+      background: #eff6ff; border: 1px solid #bfdbfe; color: var(--primary); }
+    .card-direction:hover { background: #dbeafe; border-color: var(--primary); }
+    .card-feedback2 {
+      background: transparent; border: 1px solid var(--border); color: var(--text2); }
+    .card-feedback2:hover { border-color: var(--primary); color: var(--primary); background: #eff6ff; }
+    /* hide LRM itinerary panel */
+    .leaflet-routing-container { display: none !important; }
+    /* ── AVAILABILITY & BOOKING ───────────────── */
+    .avail-row { display: flex; gap: .4rem; margin-top: .55rem; }
+    .btn-avail {
+      flex: 1; padding: .32rem .5rem; border-radius: 6px;
+      font-size: .74rem; font-weight: 600; cursor: pointer;
+      font-family: 'Poppins', sans-serif; transition: all .15s;
+      background: #f0fdf4; border: 1px solid #86efac; color: #059669;
+      display: flex; align-items: center; justify-content: center; gap: .3rem;
+    }
+    .btn-avail:hover { background: #dcfce7; }
+    .btn-avail.checking { opacity: .6; cursor: not-allowed; }
+    .btn-book {
+      flex: 1; padding: .32rem .5rem; border-radius: 6px;
+      font-size: .74rem; font-weight: 600; cursor: pointer;
+      font-family: 'Poppins', sans-serif; transition: all .15s;
+      background: var(--primary); border: 1px solid var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center; gap: .3rem;
+    }
+    .btn-book:hover { background: var(--primary-dk, #1648c0); }
+    .avail-badge {
+      font-size: .7rem; padding: .18rem .55rem; border-radius: 4px;
+      font-weight: 600; margin-top: .4rem; display: inline-block;
+    }
+    .avail-yes { background: #d1fae5; color: #065f46; }
+    .avail-no  { background: #fee2e2; color: #991b1b; }
+
+    /* Booking modal */
+    .bmodal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.5); backdrop-filter: blur(4px);
+      z-index: 4000; align-items: center; justify-content: center;
+    }
+    .bmodal-overlay.open { display: flex; }
+    .bmodal {
+      background: #fff; border-radius: 16px;
+      padding: 1.75rem; width: 100%; max-width: 440px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.2);
+      border: 1px solid #e4e8ef; max-height: 90vh; overflow-y: auto;
+    }
+    .bmodal h3 {
+      font-family: 'Poppins', sans-serif; font-size: 1.05rem;
+      font-weight: 700; color: #1a1f2e; margin-bottom: .35rem;
+    }
+    .bmodal-sub { font-size: .8rem; color: #9aa3b2; margin-bottom: 1.2rem; }
+    .bfield { margin-bottom: .9rem; }
+    .bfield label {
+      display: block; font-size: .72rem; font-weight: 700;
+      letter-spacing: .7px; text-transform: uppercase;
+      color: #9aa3b2; margin-bottom: .35rem;
+    }
+    .bfield input, .bfield select {
+      width: 100%; background: #f7f8fa; border: 1.5px solid #e4e8ef;
+      border-radius: 8px; padding: .6rem .85rem;
+      font-family: 'Poppins', sans-serif; font-size: .88rem; color: #1a1f2e;
+      outline: none; transition: border-color .15s;
+    }
+    .bfield input:focus, .bfield select:focus { border-color: #1a56db; background: #fff; }
+    .bfield-row { display: flex; gap: .6rem; }
+    .bfield-row .bfield { flex: 1; }
+    .bmodal-actions { display: flex; gap: .75rem; justify-content: flex-end; margin-top: .5rem; }
+    .btn-bcancel {
+      background: transparent; border: 1.5px solid #e4e8ef; color: #5a6478;
+      padding: .5rem 1.1rem; border-radius: 7px; cursor: pointer;
+      font-size: .88rem; font-family: 'Poppins', sans-serif;
+    }
+    .btn-bsubmit {
+      background: #1a56db; color: #fff; border: none;
+      padding: .5rem 1.4rem; border-radius: 7px; font-weight: 700;
+      cursor: pointer; font-size: .88rem; font-family: 'Poppins', sans-serif;
+    }
+    .btn-bsubmit:hover { background: #1648c0; }
+
+    /* Pay button */
+    .btn-pay {
+      width: 100%; margin-top: .5rem; padding: .55rem;
+      background: #059669; color: #fff; border: none; border-radius: 8px;
+      font-family: 'Poppins', sans-serif; font-weight: 700; font-size: .9rem;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: .4rem;
+      transition: background .15s;
+    }
+    .btn-pay:hover { background: #047857; }
+    .pay-upi-note { font-size: .72rem; color: #9aa3b2; text-align: center; margin-top: .4rem; }
+
+
+    /* ── LOADING / EMPTY ──────────────────── */
+    .sidebar-state {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 2.5rem 1.5rem;
+      gap: .75rem; flex: 1;
+    }
+    .state-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: var(--bg); display: flex;
+      align-items: center; justify-content: center;
+      color: var(--text3);
+    }
+    .state-title { font-size: .95rem; font-weight: 600; color: var(--text); }
+    .state-sub   { font-size: .82rem; color: var(--text3); line-height: 1.5; }
+
+    .spinner {
+      width: 28px; height: 28px;
+      border: 3px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── MAP AREA ─────────────────────────── */
+    .map-area { flex: 1; position: relative; }
+    #map { width: 100%; height: 100%; }
+
+    /* ── FEEDBACK MODAL ───────────────────── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.45); backdrop-filter: blur(4px);
+      z-index: 3000; align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface); border-radius: 16px;
+      padding: 1.75rem; width: 100%; max-width: 400px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.2);
+      border: 1px solid var(--border);
+    }
+    .modal h3 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.05rem; font-weight: 700; color: var(--text);
+      margin-bottom: 1.1rem;
+    }
+    .star-row { display: flex; gap: .5rem; margin-bottom: 1rem; }
+    .star-btn {
+      background: none; border: none;
+      font-size: 1.4rem; cursor: pointer;
+      opacity: .3; transition: opacity .1s, transform .1s;
+    }
+    .star-btn.active { opacity: 1; }
+    .star-btn:hover  { transform: scale(1.2); }
+    .modal textarea {
+      width: 100%; background: var(--bg);
+      border: 1.5px solid var(--border); border-radius: 8px;
+      padding: .7rem .9rem; color: var(--text);
+      font-family: 'Poppins', sans-serif; font-size: .9rem;
+      resize: vertical; min-height: 80px; outline: none;
+      margin-bottom: 1rem; transition: border-color .15s;
+    }
+    .modal textarea:focus { border-color: var(--primary); }
+    .modal-actions { display: flex; gap: .75rem; justify-content: flex-end; }
+    .btn-cancel {
+      background: transparent; border: 1.5px solid var(--border);
+      color: var(--text2); padding: .5rem 1.1rem; border-radius: 7px;
+      cursor: pointer; font-size: .88rem; font-family: 'Poppins', sans-serif;
+    }
+    .btn-cancel:hover { background: var(--bg); }
+    .btn-submit {
+      background: var(--primary); color: #fff;
+      border: none; padding: .5rem 1.3rem; border-radius: 7px;
+      font-weight: 600; cursor: pointer; font-size: .88rem;
+      font-family: 'Poppins', sans-serif;
+    }
+    .btn-submit:hover { background: #1648c0; }
+
+    /* ── TOAST ────────────────────────────── */
+    .toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem;
+      background: var(--text); color: #fff;
+      padding: .7rem 1.2rem; border-radius: 9px;
+      font-size: .85rem; font-weight: 500;
+      box-shadow: var(--shadow-md); z-index: 9999;
+      opacity: 0; transform: translateY(8px);
+      transition: all .25s; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.success { background: #059669; }
+    .toast.error   { background: #dc2626; }
+
+    /* ── LEAFLET OVERRIDES ────────────────── */
+    .leaflet-control-attribution { font-size: .65rem !important; }
+    .leaflet-popup-content-wrapper {
+      border-radius: 10px !important;
+      box-shadow: var(--shadow-md) !important;
+      font-family: 'Poppins', sans-serif !important;
+    }
+    .leaflet-popup-content {
+      font-size: .85rem !important;
+      line-height: 1.5 !important;
+      margin: .7rem .9rem !important;
+    }
+    .popup-name { font-weight: 700; color: var(--text); margin-bottom: .2rem; }
+    .popup-type {
+      display: inline-block;
+      font-size: .7rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .5px;
+      padding: .15rem .5rem; border-radius: 4px;
+      margin-bottom: .3rem;
+    }
+    .popup-rating { font-size: .82rem; color: var(--text2); }
+
+    /* ── CUSTOM MAP MARKERS ───────────────── */
+    .map-pin {
+      width: 32px; height: 40px; position: relative;
+    }
+    .map-pin-inner {
+      width: 32px; height: 32px; border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 12px rgba(0,0,0,.2);
+    }
+    .map-pin-inner svg { transform: rotate(45deg); }
+    #topbar-route { display: none; }
+.topbar-divider { display: none; }
+  </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <a class="topbar-brand" href="/">Travel<span>Stop</span></a>
+  <div class="topbar-divider"></div>
+  <div class="topbar-route" id="topbar-route">Loading route...</div>
+  <div class="topbar-spacer"></div>
+  <a href="/" class="back-btn">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path d="M19 12H5M12 5l-7 7 7 7"/>
+    </svg>
+    New Search
+  </a>
+  <div class="topbar-links">
+    {% if user %}
+      <a href="/contributions">Contributions</a>
+      <a href="/bookings">My Bookings</a>
+      <a href="/logout" class="btn-top">Logout</a>
+    {% else %}
+      <a href="/login">Login</a>
+      <a href="/register" class="btn-top">Register</a>
+    {% endif %}
+  </div>
+</header>
+
+<!-- MAIN LAYOUT -->
+<div class="map-layout">
+
+  <!-- ── SIDEBAR ──────────────────────────── -->
+  <aside class="sidebar">
+
+    <div class="sidebar-head">
+      <div class="sidebar-title">
+        <div class="route-icon">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+        </div>
+        <span id="sidebar-title-text">Searching...</span>
+      </div>
+      <div class="sidebar-subtitle" id="sidebar-subtitle">Please wait</div>
+    </div>
+
+    <!-- Filter Pills -->
+    <div class="filter-row" id="filter-row">
+      <button class="fpill active-all" data-filter="all" onclick="applyFilter('all', this)">
+        All
+      </button>
+      <button class="fpill" data-filter="washroom" onclick="applyFilter('washroom', this)">
+        <span class="dot" style="background:#1d4ed8"></span>Washrooms
+      </button>
+      <button class="fpill" data-filter="food" onclick="applyFilter('food', this)">
+        <span class="dot" style="background:#059669"></span>Food
+      </button>
+      <button class="fpill" data-filter="rest_stop" onclick="applyFilter('rest_stop', this)">
+        <span class="dot" style="background:#e8930a"></span>Rest Stops
+      </button>
+    </div>
+
+    <!-- Stop Strip -->
+    <div class="stop-strip" id="stop-strip">
+      <div class="stop-strip-label">Route Stops</div>
+      <div class="stop-nodes" id="stop-nodes"></div>
+    </div>
+
+    <!-- Place List -->
+    <div class="sidebar-scroll" id="sidebar-scroll">
+      <div class="sidebar-state" id="sidebar-state">
+        <div class="spinner"></div>
+        <div class="state-title">Loading results</div>
+        <div class="state-sub">Fetching route and facilities...</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── MAP ──────────────────────────────── -->
+  <div class="map-area">
+    <div id="map"></div>
+  </div>
+
+</div>
+
+<!-- FEEDBACK MODAL -->
+<div class="modal-overlay" id="feedback-modal">
+  <div class="modal">
+    <h3>Rate this Place</h3>
+    <div class="star-row">
+      <button class="star-btn" onclick="setRating(1)">&#9733;</button>
+      <button class="star-btn" onclick="setRating(2)">&#9733;</button>
+      <button class="star-btn" onclick="setRating(3)">&#9733;</button>
+      <button class="star-btn" onclick="setRating(4)">&#9733;</button>
+      <button class="star-btn" onclick="setRating(5)">&#9733;</button>
+    </div>
+    <textarea id="feedback-comment" placeholder="Share your experience (optional)..."></textarea>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeFeedback()">Cancel</button>
+      <button class="btn-submit" onclick="submitFeedback()">Submit</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="bmodal-overlay" id="booking-modal">
+  <div class="bmodal">
+    <h3 id="bmodal-title">Book a Slot</h3>
+    <p class="bmodal-sub" id="bmodal-sub">Fill in your details to reserve a slot</p>
+    <div class="bfield">
+      <label>Your Name</label>
+      <input type="text" id="b-name" placeholder="e.g. Rahul Sharma">
+    </div>
+    <div class="bfield">
+      <label>Phone Number</label>
+      <input type="tel" id="b-phone" placeholder="10-digit mobile number">
+    </div>
+    <div class="bfield">
+      <label>Aadhaar Number <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
+      <input type="text" id="b-aadhaar" placeholder="XXXX XXXX XXXX">
+    </div>
+    <div class="bfield-row">
+      <div class="bfield">
+        <label>Date</label>
+        <input type="date" id="b-date">
+      </div>
+      <div class="bfield">
+        <label>Time</label>
+        <input type="time" id="b-time">
+      </div>
+    </div>
+    <div class="bfield">
+      <label>Option</label>
+      <select id="b-type">
+        <option value="Standard">Standard</option>
+        <option value="AC">AC</option>
+        <option value="Non-AC">Non-AC</option>
+        <option value="Table">Table / Reserved Seat</option>
+      </select>
+    </div>
+    <div class="bmodal-actions">
+      <button class="btn-bcancel" onclick="closeBooking()">Cancel</button>
+      <button class="btn-bsubmit" onclick="submitBooking()">Confirm Booking</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAY MODAL -->
+<div class="bmodal-overlay" id="pay-modal">
+  <div class="bmodal" style="text-align:center">
+    <h3>Booking Confirmed!</h3>
+    <p class="bmodal-sub">Your slot has been reserved. Complete payment to confirm.</p>
+    <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:1rem;margin:1rem 0">
+      <div style="font-size:.78rem;color:#059669;font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:.3rem">Booking ID</div>
+      <div id="pay-booking-id" style="font-family:'Poppins',sans-serif;font-size:1.3rem;font-weight:800;color:#1a1f2e"></div>
+    </div>
+    <button class="btn-pay" onclick="openUPIPay()">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>
+      </svg>
+      Pay Now via UPI
+    </button>
+    <p class="pay-upi-note">Opens your UPI app. Demo payment — no real charge.</p>
+    <button class="btn-bcancel" style="margin-top:.75rem;width:100%" onclick="closePayModal()">Close</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.min.js"></script>
+<script>
+/* ══════════════════════════════════════════════
+   MAP PAGE SCRIPT
+   Reads URL params → calls Flask API → renders
+══════════════════════════════════════════════ */
+
+let map, allPlaces = [], allStops = [];
+let markerMap = {};          // place_id → leaflet marker
+let activeFilter = 'all';
+let feedbackPlaceId = null, feedbackRating = 0;
+
+// ── Icon SVGs ─────────────────────────────────
+const ICONS_SVG = {
+  // Bus stop — filled bus icon
+  stop: `<svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M4 16c0 .88.39 1.67 1 2.22V20a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1h8v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10zm3.5 1a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm9 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM6 6h12v5H6V6z"/></svg>`,
+  // Washroom — custom SVG icon
+  washroom: `<svg width="16" height="16" viewBox="101 0 131 150" xmlns="http://www.w3.org/2000/svg"><path fill="#1d4ed8" d="M 211.195312 146.375 C 211.550781 148.445312 210.746094 149.90625 208.925781 149.90625 L 129.167969 149.941406 C 124.835938 149.941406 126.601562 140.59375 127.875 139.371094 C 129.863281 137.46875 130.953125 136 131.546875 133.21875 C 132.957031 126.589844 134.210938 119.976562 133.042969 113.144531 C 131.449219 103.800781 122.21875 93.796875 116.324219 86.5625 L 116.109375 77.722656 C 116.070312 76.152344 106.785156 78.167969 106.378906 70.128906 L 103.753906 17.816406 C 103.503906 12.84375 99.664062 15.601562 102.007812 6.566406 C 102.988281 2.78125 106.429688 0.09375 110.363281 0.0898438 L 140.085938 0.0585938 C 144.152344 0.0546875 147.5625 2.476562 148.726562 6.378906 C 151.066406 14.207031 147.050781 15.144531 147.023438 15.761719 L 144.3125 72.105469 C 145.585938 72.714844 147.042969 72.746094 148.308594 72.125 C 147.945312 67.382812 151.027344 63.546875 156.019531 63.554688 L 219.039062 63.644531 C 225.238281 63.65625 228.105469 68.027344 229.136719 73.421875 C 229.585938 75.773438 232.085938 77.449219 231.710938 80.625 C 231.28125 84.261719 230.070312 87.582031 225.800781 88.351562 C 223.980469 99.441406 215.773438 107.324219 205.289062 111.683594 L 211.199219 146.375 Z"/></svg>`,
+  // Food — fork and knife
+  food: `<svg width="16" height="16" viewBox="0 0 24 24" fill="#059669"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg>`,
+  // Rest stop — bed/sleep icon
+  rest_stop: `<svg width="16" height="16" viewBox="0 0 24 24" fill="#e8930a"><path d="M7 13c1.66 0 3-1.34 3-3S8.66 7 7 7s-3 1.34-3 3 1.34 3 3 3zm12-6h-8v7H3V5H1v15h2v-3h18v3h2v-9c0-2.21-1.79-4-4-4z"/></svg>`,
+};
+
+const PIN_COLORS = {
+  stop:      '#1a56db',
+  washroom:  '#1d4ed8',
+  food:      '#059669',
+  rest_stop: '#e8930a',
+};
+
+function makeLeafletIcon(type) {
+  const color = PIN_COLORS[type] || '#1a56db';
+  const svg   = ICONS_SVG[type]  || ICONS_SVG.stop;
+  return L.divIcon({
+    html: `<div style="
+      width:32px;height:40px;
+      display:flex;align-items:center;justify-content:center;
+    ">
+      <div style="
+        width:32px;height:32px;
+        background:${color};
+        border-radius:50% 50% 50% 0;
+        transform:rotate(-45deg);
+        display:flex;align-items:center;justify-content:center;
+        box-shadow:0 3px 12px rgba(0,0,0,.25);
+        border:2px solid rgba(255,255,255,.4);
+      ">
+        <div style="transform:rotate(45deg);display:flex;">${svg}</div>
+      </div>
+    </div>`,
+    iconSize:   [32, 40],
+    iconAnchor: [16, 40],
+    className:  '',
+  });
+}
+
+// ── Init Leaflet ──────────────────────────────
+function initMap() {
+  map = L.map('map', { zoomControl: false }).setView([22, 80], 6);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 18,
+  }).addTo(map);
+  L.control.zoom({ position: 'bottomright' }).addTo(map);
+}
+
+// ── Draw route (OSRM road-following) ──────────
+function drawRoute(stops) {
+  if (!stops.length) return;
+  const waypoints = stops.map(s => L.latLng(s.latitude, s.longitude));
+  // Fit map bounds immediately so it doesn't wait for routing
+  map.fitBounds(L.latLngBounds(waypoints), { padding: [60, 60] });
+  L.Routing.control({
+    waypoints,
+    router: L.Routing.osrmv1({ serviceUrl: 'https://router.project-osrm.org/route/v1' }),
+    lineOptions: {
+      styles: [{ color: '#1a56db', weight: 5, opacity: .75 }],
+      extendToWaypoints: true,
+      missingRouteTolerance: 0,
+    },
+    addWaypoints:    false,
+    draggableWaypoints: false,
+    fitSelectedRoutes:  false,
+    showAlternatives:   false,
+    createMarker: () => null,   // we add our own stop markers
+  }).addTo(map);
+}
+
+// ── Place marker ──────────────────────────────
+function addPlaceMarker(place) {
+  const badgeClass = `badge-${place.type}`;
+  const m = L.marker([place.latitude, place.longitude], { icon: makeLeafletIcon(place.type) })
+    .addTo(map)
+    .bindPopup(`
+      <div class="popup-name">${place.name}</div>
+      <span class="popup-type ${badgeClass}">${place.type.replace('_', ' ')}</span>
+      <div class="popup-rating">&#9733; ${place.rating} / 5</div>
+    `);
+  markerMap[place.id] = m;
+  return m;
+}
+
+// ── Stop marker ───────────────────────────────
+function addStopMarker(stop) {
+  L.marker([stop.latitude, stop.longitude], { icon: makeLeafletIcon('stop') })
+    .addTo(map)
+    .bindPopup(`<div class="popup-name">${stop.stop_name}</div><div style="font-size:.78rem;color:#5a6478">Bus Stop</div>`);
+}
+
+// ── Build stop strip ──────────────────────────
+function buildStopStrip(stops) {
+  if (!stops.length) return;
+  const strip = document.getElementById('stop-strip');
+  const nodes = document.getElementById('stop-nodes');
+  nodes.innerHTML = '';
+  strip.style.display = 'block';
+
+  stops.forEach((s, i) => {
+    const node = document.createElement('div');
+    node.className = 'snode';
+    node.innerHTML = `<div class="snode-dot"></div><div class="snode-label">${s.stop_name.replace(' Bus Stand','').replace(' Stand','')}</div>`;
+    node.addEventListener('click', () => {
+      map.setView([s.latitude, s.longitude], 13);
+    });
+    nodes.appendChild(node);
+    if (i < stops.length - 1) {
+      const line = document.createElement('div');
+      line.className = 'snode-line';
+      nodes.appendChild(line);
+    }
+  });
+}
+
+// ── Build sidebar cards ───────────────────────
+function buildCards(places) {
+  const scroll = document.getElementById('sidebar-scroll');
+  const visible = activeFilter === 'all' ? places : places.filter(p => p.type === activeFilter);
+
+  if (!visible.length) {
+    scroll.innerHTML = `
+      <div class="sidebar-state">
+        <div class="state-icon">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+        </div>
+        <div class="state-title">No results found</div>
+        <div class="state-sub">Try adjusting the filter or search for a different route.</div>
+      </div>`;
+    return;
+  }
+
+  const typeOrder = { washroom: 0, food: 1, rest_stop: 2 };
+  visible.sort((a, b) => (typeOrder[a.type] ?? 9) - (typeOrder[b.type] ?? 9) || b.rating - a.rating);
+
+  const sections = {};
+  visible.forEach(p => {
+    if (!sections[p.type]) sections[p.type] = [];
+    sections[p.type].push(p);
+  });
+
+  const typeLabels = { washroom: 'Washrooms', food: 'Food Points', rest_stop: 'Rest Stops' };
+  const iconClass  = { washroom: 'icon-washroom', food: 'icon-food', rest_stop: 'icon-rest' };
+
+  let html = '';
+  Object.keys(sections).forEach(type => {
+    html += `<div class="list-section-label">${typeLabels[type]} (${sections[type].length})</div>`;
+    sections[type].forEach(p => {
+      const stars = '&#9733;'.repeat(Math.round(p.rating)) + '&#9734;'.repeat(5 - Math.round(p.rating));
+      html += `
+        <div class="place-card" id="card-${p.id}" onclick="focusPlace(${p.id}, ${p.latitude}, ${p.longitude})">
+          <div class="card-top">
+            <div class="card-icon ${iconClass[type]}">${ICONS_SVG[type]}</div>
+            <div class="card-info">
+              <div class="card-name">${p.name}</div>
+              <div class="card-meta">
+                <span class="type-badge badge-${p.type}">${p.type.replace('_', ' ')}</span>
+                <div class="card-rating">
+                  <span class="star-icon">&#9733;</span> ${p.rating}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card-actions">
+            <button class="card-direction" onclick="event.stopPropagation(); openDirections(${p.latitude}, ${p.longitude})">
+              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v9h5v-5h4v5h5v-9"/></svg>
+              Directions
+            </button>
+            <button class="card-feedback2" onclick="event.stopPropagation(); openFeedback(${p.id})">
+              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              Feedback
+            </button>
+          </div>
+          ${p.type !== 'washroom' ? `
+          <div class="avail-row" id="avail-${p.id}">
+            <button class="btn-avail" onclick="event.stopPropagation(); checkAvailability(${p.id}, '${p.name}', '${p.type}', ${p.latitude}, ${p.longitude})">
+              <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              Check Availability
+            </button>
+          </div>` : ''}
+        </div>`;
+    });
+  });
+
+  scroll.innerHTML = html;
+}
+
+// ── Focus map on place ────────────────────────
+function focusPlace(id, lat, lng) {
+  map.setView([lat, lng], 15);
+  if (markerMap[id]) markerMap[id].openPopup();
+  document.querySelectorAll('.place-card').forEach(c => c.classList.remove('highlighted'));
+  const card = document.getElementById(`card-${id}`);
+  if (card) { card.classList.add('highlighted'); card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+}
+
+// ── Filter handler ────────────────────────────
+function applyFilter(type, btn) {
+  activeFilter = type;
+  document.querySelectorAll('.fpill').forEach(b => {
+    b.className = 'fpill';
+  });
+  if (type === 'all')       btn.classList.add('active-all');
+  else if (type === 'washroom') btn.classList.add('active-wash');
+  else if (type === 'food')     btn.classList.add('active-food');
+  else if (type === 'rest_stop') btn.classList.add('active-rest');
+
+  // toggle map markers
+  allPlaces.forEach(p => {
+    const m = markerMap[p.id];
+    if (!m) return;
+    if (type === 'all' || p.type === type) m.addTo(map);
+    else map.removeLayer(m);
+  });
+
+  buildCards(allPlaces);
+}
+
+// ── Toast ─────────────────────────────────────
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── Feedback modal ────────────────────────────
+function openFeedback(placeId) {
+  feedbackPlaceId = placeId; feedbackRating = 0;
+  document.getElementById('feedback-comment').value = '';
+  document.querySelectorAll('.star-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('feedback-modal').classList.add('open');
+}
+function closeFeedback() {
+  document.getElementById('feedback-modal').classList.remove('open');
+}
+function setRating(r) {
+  feedbackRating = r;
+  document.querySelectorAll('.star-btn').forEach((b, i) => b.classList.toggle('active', i < r));
+}
+async function submitFeedback() {
+  const comment = document.getElementById('feedback-comment').value.trim();
+  if (!feedbackRating) { showToast('Please select a star rating.', 'error'); return; }
+  const res = await fetch('/api/feedback', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ place_id: feedbackPlaceId, comment, rating: feedbackRating }),
+  });
+  const data = await res.json();
+  if (data.error) { showToast(data.error, 'error'); return; }
+  closeFeedback();
+  showToast('Feedback submitted. Thank you!', 'success');
+}
+
+// ── setState helpers ──────────────────────────
+function setTopbarRoute(text) {
+  document.getElementById('topbar-route').textContent = text;
+}
+function setSidebarTitle(title, sub) {
+  document.getElementById('sidebar-title-text').textContent = title;
+  document.getElementById('sidebar-subtitle').textContent   = sub;
+}
+function setSidebarError(msg) {
+  document.getElementById('sidebar-scroll').innerHTML = `
+    <div class="sidebar-state">
+      <div class="state-icon" style="background:#fef2f2;color:#dc2626">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <div class="state-title">Not Found</div>
+      <div class="state-sub">${msg}</div>
+    </div>`;
+}
+
+// ── Open Google Maps Directions ───────────────
+function openDirections(lat, lng) {
+  window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`, '_blank');
+}
+
+
+// ══════════════════════════════════════════════
+// AVAILABILITY + BOOKING + PAY
+// ══════════════════════════════════════════════
+let bookingPlace = {};  // current place being booked
+
+async function checkAvailability(placeId, name, type, lat, lng) {
+  // Check login first
+  const loginCheck = await fetch('/api/booking-status/0').then(r=>r.json()).catch(()=>({error:'Login required'}));
+  if (loginCheck.error === 'Login required') {
+    if (confirm('You need to login to check availability and book. Go to login page?')) {
+      window.location.href = '/login';
+    }
+    return;
+  }
+  const row = document.getElementById(`avail-${placeId}`);
+  row.innerHTML = `<button class="btn-avail checking" disabled>Checking...</button>`;
+  try {
+    const res  = await fetch(`/api/availability?place_id=${placeId}`);
+    const data = await res.json();
+    if (data.available) {
+      row.innerHTML = `
+        <div style="width:100%">
+          <span class="avail-badge avail-yes">&#10003; ${data.message}</span>
+          <button class="btn-book" style="margin-top:.4rem;width:100%"
+            onclick="event.stopPropagation(); openBooking(${placeId}, '${name}', '${type}', ${lat}, ${lng})">
+            <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
+            </svg>
+            Book Now
+          </button>
+        </div>`;
+    } else {
+      row.innerHTML = `<span class="avail-badge avail-no">&#10007; ${data.message}</span>`;
+    }
+  } catch {
+    row.innerHTML = `<span class="avail-badge avail-no">Failed to check. Try again.</span>`;
+  }
+}
+
+function openBooking(placeId, name, type, lat, lng) {
+  bookingPlace = { id: placeId, name, type, lat, lng };
+  document.getElementById('bmodal-title').textContent = `Book at ${name}`;
+  document.getElementById('bmodal-sub').textContent   = `${type.replace('_',' ')} · Reserve your slot`;
+  // Set default date = today
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('b-date').value = today;
+  document.getElementById('b-time').value = '10:00';
+  // Set options based on place type
+  const select = document.getElementById('b-type');
+  select.innerHTML = '';
+  if (type === 'food') {
+    ['Private', 'General'].forEach(o => {
+      const opt = document.createElement('option');
+      opt.value = o; opt.textContent = o;
+      select.appendChild(opt);
+    });
+  } else {
+    // rest_stop
+    ['AC', 'Non-AC'].forEach(o => {
+      const opt = document.createElement('option');
+      opt.value = o; opt.textContent = o;
+      select.appendChild(opt);
+    });
+  }
+  document.getElementById('booking-modal').classList.add('open');
+}
+
+function closeBooking() {
+  document.getElementById('booking-modal').classList.remove('open');
+}
+
+async function submitBooking() {
+  const name  = document.getElementById('b-name').value.trim();
+  const phone = document.getElementById('b-phone').value.trim();
+  const date  = document.getElementById('b-date').value;
+  const time  = document.getElementById('b-time').value;
+  const opt   = document.getElementById('b-type').value;
+
+  if (!name)  return showToast('Please enter your name.', 'error');
+  if (!phone || phone.length < 10) return showToast('Please enter a valid phone number.', 'error');
+  if (!date)  return showToast('Please select a date.', 'error');
+
+  const res = await fetch('/api/book', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      place_id:    bookingPlace.id,
+      place_name:  bookingPlace.name,
+      place_type:  bookingPlace.type,
+      name, phone,
+      aadhaar:     document.getElementById('b-aadhaar').value.trim(),
+      date, time,
+      type_option: opt,
+    }),
+  });
+  const data = await res.json();
+  if (data.error) {
+    if (data.error === 'Login required') {
+      showToast('Please login to book a slot.', 'error');
+      setTimeout(() => window.location.href = '/login', 1200);
+    } else {
+      showToast(data.error, 'error');
+    }
+    return;
+  }
+  closeBooking();
+  // Show pay modal
+  document.getElementById('pay-booking-id').textContent = '#' + data.booking_id;
+  document.getElementById('pay-modal').classList.add('open');
+}
+
+function closePayModal() {
+  document.getElementById('pay-modal').classList.remove('open');
+}
+
+function openUPIPay() {
+  // Demo UPI deep link
+  window.location.href = 'upi://pay?pa=travelstop@upi&pn=TravelStop&am=50&cu=INR&tn=Booking';
+  showToast('Opening UPI app…', 'success');
+  setTimeout(() => {
+    showToast('Payment demo complete. Check My Bookings.', 'success');
+  }, 2000);
+}
+
+// ── MAIN: read params and load ─────────────────
+async function loadMapData() {
+  initMap();
+  const params = new URLSearchParams(window.location.search);
+
+  // ── Route Search ──────────────────────────
+  if (params.has('from') && params.has('to')) {
+    const from = params.get('from'), to = params.get('to');
+    setTopbarRoute(`${from}  →  ${to}`);
+    setSidebarTitle(`${from} → ${to}`, 'Loading route...');
+    try {
+      const res  = await fetch(`/api/route-search?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
+      const data = await res.json();
+      if (data.error) { setSidebarError(data.error); return; }
+      allStops  = data.stops;
+      allPlaces = data.places;
+      data.stops.forEach(addStopMarker);
+      data.places.forEach(p => addPlaceMarker(p));
+      drawRoute(data.stops);
+      buildStopStrip(data.stops);
+      setSidebarTitle(`${from} → ${to}`, `${data.stops.length} stops · ${data.places.length} facilities`);
+      buildCards(data.places);
+    } catch { setSidebarError('Failed to load route data.'); }
+  }
+
+  // ── Bus Number Search ─────────────────────
+  else if (params.has('bus')) {
+    const num = params.get('bus');
+    setTopbarRoute(`Bus ${num}`);
+    setSidebarTitle(`Bus ${num}`, 'Loading...');
+    try {
+      const res  = await fetch(`/api/bus-search?bus_number=${encodeURIComponent(num)}`);
+      const data = await res.json();
+      if (data.error) { setSidebarError(data.error); return; }
+      allStops  = data.stops;
+      allPlaces = [];
+      data.stops.forEach(addStopMarker);
+      drawRoute(data.stops);
+      buildStopStrip(data.stops);
+      setSidebarTitle(`Bus ${data.bus.bus_number}`, `${data.bus.source} → ${data.bus.destination}`);
+      setTopbarRoute(`${data.bus.source} → ${data.bus.destination} (${data.bus.bus_number})`);
+      document.getElementById('sidebar-scroll').innerHTML = `
+        <div class="sidebar-state">
+          <div class="state-icon"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+          <div class="state-title">${data.stops.length} stops found</div>
+          <div class="state-sub">Click any stop on the map to see details.</div>
+        </div>`;
+    } catch { setSidebarError('Failed to find bus.'); }
+  }
+
+  // ── Stop Search ───────────────────────────
+  else if (params.has('stop')) {
+    const stop = params.get('stop');
+    setTopbarRoute(`Stop: ${stop}`);
+    setSidebarTitle(stop, 'Loading nearby facilities...');
+    try {
+      const res  = await fetch(`/api/stop-search?stop=${encodeURIComponent(stop)}`);
+      const data = await res.json();
+      if (data.error) { setSidebarError(data.error); return; }
+      allPlaces = data.places;
+      addStopMarker(data.stop);
+      data.places.forEach(p => addPlaceMarker(p));
+      map.setView([data.stop.latitude, data.stop.longitude], 14);
+      setSidebarTitle(data.stop.stop_name, `${data.places.length} facilities nearby`);
+      setTopbarRoute(`Stop: ${data.stop.stop_name}`);
+      buildCards(data.places);
+    } catch { setSidebarError('Failed to find stop.'); }
+  }
+
+  // ── Nearby Search ─────────────────────────
+  else if (params.has('nearby')) {
+    const lat = parseFloat(params.get('lat'));
+    const lng = parseFloat(params.get('lng'));
+    if (isNaN(lat) || isNaN(lng)) { setSidebarError('Invalid location coordinates.'); return; }
+    setTopbarRoute('Nearby Facilities');
+    setSidebarTitle('Nearby Facilities', 'Loading...');
+    try {
+      const res  = await fetch(`/api/nearby?lat=${lat}&lng=${lng}`);
+      const data = await res.json();
+      allPlaces  = data.places;
+      // User location marker
+      L.circleMarker([lat, lng], {
+        radius: 9, fillColor: '#1a56db', fillOpacity: 1,
+        color: '#fff', weight: 3,
+      }).addTo(map).bindPopup('<div class="popup-name">Your Location</div>').openPopup();
+      data.places.forEach(p => addPlaceMarker(p));
+      map.setView([lat, lng], 14);
+      setSidebarTitle('Nearby Facilities', `${data.places.length} places found`);
+      buildCards(data.places);
+    } catch { setSidebarError('Failed to load nearby data.'); }
+  }
+
+  // ── No params ─────────────────────────────
+  else {
+    setTopbarRoute('No search query');
+    setSidebarTitle('No results', 'Go back and search.');
+    setSidebarError('No search parameters found. <a href="/" style="color:#1a56db">Go back to search.</a>');
+  }
+}
+
+// Kick off
+loadMapData();
+</script>
+</body>
+</html>

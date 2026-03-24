@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Login – TravelStop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    :root{--bg:#fffbeb;--surface:#fff;--border:#fde68a;--text:#1a1f2e;--text2:#5a6478;--text3:#9aa3b2;--amber:#e8930a;--amber-dk:#c47a08;--red:#dc2626;--shadow:0 8px 32px rgba(0,0,0,.10);}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;}
+
+    .navbar{height:56px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 2rem;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+    .nav-brand{font-family:'Syne',sans-serif;font-weight:800;font-size:1.15rem;color:var(--text);text-decoration:none;}
+    .nav-brand span{color:var(--amber);}
+    .nav-spacer{flex:1;}
+    .nav-link{font-size:.85rem;font-weight:500;color:var(--text2);text-decoration:none;padding:.38rem .8rem;border-radius:7px;transition:all .15s;}
+    .nav-link:hover{background:var(--bg);color:var(--text);}
+
+    .page{flex:1;display:flex;align-items:center;justify-content:center;padding:2.5rem 1.5rem;
+      background:radial-gradient(ellipse 70% 50% at 60% -10%, rgba(232,147,10,.12) 0%, transparent 70%), var(--bg);}
+
+    .card{background:var(--surface);border:1.5px solid var(--border);border-radius:18px;padding:2.5rem 2.2rem;width:100%;max-width:400px;box-shadow:var(--shadow);}
+
+    .card-icon{width:50px;height:50px;border-radius:14px;background:#fffbeb;border:2px solid #fde68a;
+      color:var(--amber);display:flex;align-items:center;justify-content:center;margin-bottom:1.3rem;}
+
+    .owner-tag{display:inline-flex;align-items:center;gap:.35rem;background:#fffbeb;border:1px solid #fde68a;
+      color:#92400e;font-size:.72rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;
+      padding:.25rem .7rem;border-radius:20px;margin-bottom:.8rem;}
+
+    .card h1{font-family:'Syne',sans-serif;font-size:1.55rem;font-weight:800;color:var(--text);margin-bottom:.3rem;}
+    .card-sub{font-size:.88rem;color:var(--text3);margin-bottom:1.8rem;}
+
+    .error-box{background:#fef2f2;border:1.5px solid #fecaca;border-radius:8px;padding:.6rem .9rem;
+      font-size:.83rem;color:var(--red);margin-bottom:1.2rem;display:flex;align-items:center;gap:.5rem;}
+
+    .field{margin-bottom:1.1rem;}
+    .field label{display:block;font-size:.74rem;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--text3);margin-bottom:.4rem;}
+    .field input{width:100%;background:#fffbeb;border:1.5px solid var(--border);border-radius:9px;
+      padding:.68rem .95rem;font-family:'DM Sans',sans-serif;font-size:.92rem;color:var(--text);
+      outline:none;transition:border-color .15s,background .15s;}
+    .field input:focus{border-color:var(--amber);background:var(--surface);}
+    .field input::placeholder{color:var(--text3);}
+
+    .btn-submit{width:100%;background:var(--amber);color:#fff;border:none;padding:.78rem;border-radius:9px;
+      font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;margin-top:.4rem;
+      transition:background .15s,transform .12s;}
+    .btn-submit:hover{background:var(--amber-dk);transform:translateY(-1px);}
+
+    .divider{display:flex;align-items:center;gap:.75rem;margin:1.4rem 0;}
+    .divider-line{flex:1;height:1px;background:var(--border);}
+    .divider-text{font-size:.75rem;color:var(--text3);white-space:nowrap;}
+
+    .card-footer{text-align:center;font-size:.86rem;color:var(--text2);}
+    .card-footer a{color:var(--amber);font-weight:600;text-decoration:none;}
+    .card-footer a:hover{text-decoration:underline;}
+
+    .info-box{background:#fffbeb;border:1.5px solid #fde68a;border-radius:8px;padding:.7rem .9rem;
+      font-size:.8rem;color:#92400e;margin-bottom:1.4rem;line-height:1.6;}
+    .info-box strong{display:block;margin-bottom:.2rem;font-weight:700;}
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="nav-brand" href="/">Travel<span>Stop</span></a>
+  <div class="nav-spacer"></div>
+  <a href="/login" class="nav-link">User Login</a>
+</nav>
+
+<div class="page">
+  <div class="card">
+
+    <div class="card-icon">
+      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+    </div>
+
+    <div class="owner-tag">
+      <svg width="10" height="10" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      Owner Portal
+    </div>
+
+    <h1>Owner Login</h1>
+    <p class="card-sub">Access your TravelStop business panel</p>
+
+    <div class="info-box">
+      <strong>Demo Credentials</strong>
+      Email: owner@travelstop.com<br>
+      Password: owner123
+    </div>
+
+    {% if error %}
+    <div class="error-box">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="POST" action="/owner/login">
+      <div class="field">
+        <label>Business Email</label>
+        <input type="email" name="email" placeholder="owner@yourbusiness.com" required>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn-submit">Access Owner Panel</button>
+    </form>
+
+    <div class="divider">
+      <div class="divider-line"></div>
+      <span class="divider-text">Traveller?</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="card-footer">
+      <a href="/login">Go to User Login</a>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

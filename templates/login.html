@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login – TravelStop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --bg: #f8f9fa; 
+      --surface: #ffffff; 
+      --border: #dadce0;
+      --text: #202124; 
+      --text2: #5f6368; 
+      --text3: #80868b;
+      --primary: #1a73e8; 
+      --primary-dk: #174ea6;
+      --red: #d93025; 
+      --red-bg: #fce8e6;
+      --shadow: 0 1px 3px rgba(60,64,67,0.08), 0 1px 2px rgba(60,64,67,0.04);
+    }
+    
+    body {
+      font-family: 'Poppins', sans-serif; 
+      background: var(--bg);
+      color: var(--text); 
+      min-height: 100vh;
+      display: flex; 
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      cursor:default;
+    }
+    label { cursor: default; }
+button { cursor: pointer; }
+
+    /* NAVBAR */
+    .navbar {
+      height: 60px; 
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex; 
+      align-items: center; 
+      padding: 0 2rem;
+    }
+    .nav-brand { font-weight: 600; font-size: 1.25rem; color: var(--text); text-decoration: none; letter-spacing: -0.5px; }
+    .nav-brand span { color: var(--primary); }
+    .nav-spacer { flex: 1; }
+    .nav-link { font-size: 0.9rem; font-weight: 500; color: var(--text2); text-decoration: none; padding: 0.5rem 1rem; border-radius: 4px; transition: all 0.2s; }
+    .nav-link:hover { color: var(--text); background: #f1f3f4; }
+    .nav-link.btn { background: transparent; border: 1px solid var(--border); color: var(--primary); margin-left: 1rem; }
+    .nav-link.btn:hover { background: #f8f9fa; border-color: var(--primary); }
+
+    /* PAGE */
+    .page {
+      flex: 1; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center;
+      padding: 2.5rem 1.5rem;
+    }
+
+    /* CARD */
+    .card {
+      background: var(--surface); 
+      border: 1px solid var(--border);
+      border-radius: 8px; 
+      padding: 2.5rem 2.5rem;
+      width: 100%; 
+      max-width: 420px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-icon {
+      width: 48px; 
+      height: 48px; 
+      border-radius: 50%;
+      background: #e8f0fe; 
+      color: var(--primary);
+      display: flex; 
+      align-items: center; 
+      justify-content: center;
+      margin: 0 auto 1.5rem auto; 
+    }
+    .card h1 {
+      font-size:1.75rem; font-weight:600;
+      text-align:center; letter-spacing:-1px;
+      margin-bottom:1.5rem;
+      background:linear-gradient(135deg, #202124 0%, #1a73e8 100%);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text;
+    }
+
+    
+    .card-sub { font-size: 0.95rem; color: var(--text2); margin-bottom: 2rem; text-align: center; }
+
+    /* ERROR */
+    .error-box {
+      background: var(--red-bg); 
+      border: 1px solid #fad2cf;
+      border-radius: 4px; 
+      padding: 0.75rem 1rem;
+      font-size: 0.85rem; 
+      color: var(--red);
+      margin-bottom: 1.5rem;
+      /* Using flex to align items properly when it's visible */
+      display: flex; 
+      align-items: center; 
+      gap: 0.5rem;
+    }
+
+    /* FIELDS */
+    .field { margin-bottom: 1.25rem; }
+    .field label { 
+      display: block; 
+      font-size: 0.85rem; 
+      font-weight: 500; 
+      color: var(--text); 
+      margin-bottom: 0.5rem; 
+    }
+    .field input {
+      width: 100%; 
+      background: var(--surface); 
+      border: 1px solid var(--border);
+      border-radius: 4px; 
+      padding: 0.75rem 1rem;
+      font-family: 'Poppins', sans-serif; 
+      font-size: 0.95rem; 
+      color: var(--text);
+      outline: none; 
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field input:focus { 
+      border-color: var(--primary); 
+      box-shadow: inset 0 0 0 1px var(--primary); 
+    }
+    .field input::placeholder { color: var(--text3); }
+
+    /* BUTTON */
+    .btn-submit {
+      width: 100%; 
+      background: var(--primary); 
+      color: #fff; 
+      border: none;
+      padding: 0.75rem; 
+      border-radius: 4px;
+      font-family: 'Poppins', sans-serif; 
+      font-size: 0.95rem; 
+      font-weight: 500;
+      cursor: pointer; 
+      margin-top: 0.5rem;
+      transition: background 0.2s;
+    }
+    .btn-submit:hover { background: var(--primary-dk); }
+
+    /* DIVIDER */
+    .divider { display: flex; align-items: center; gap: 0.75rem; margin: 1.75rem 0; }
+    .divider-line { flex: 1; height: 1px; background: var(--border); }
+    .divider-text { font-size: 0.85rem; color: var(--text2); white-space: nowrap; }
+
+    /* FOOTER LINK */
+    .card-footer { text-align: center; font-size: 0.9rem; color: var(--text2); margin-top: 1rem; }
+    .card-footer a { color: var(--primary); font-weight: 500; text-decoration: none; }
+    .card-footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="nav-brand" href="/">Travel<span>Stop</span></a>
+  <div class="nav-spacer"></div>
+  
+</nav>
+
+<div class="page">
+  <div class="card">
+
+    <div class="card-icon">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+    </div>
+
+    <h1>Welcome back</h1>
+    <p class="card-sub">Sign in to your TravelStop account</p>
+
+    <div class="error-box" style="display: none;" id="errorAlert">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      Invalid email or password.
+    </div>
+
+    <form method="POST">
+      <div class="field">
+        <label>Email Address</label>
+        <input type="email" name="email" placeholder="you@example.com" required>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn-submit">Sign In</button>
+    </form>
+
+    <div class="divider">
+      <div class="divider-line"></div>
+      <span class="divider-text">New to TravelStop?</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="card-footer">
+      Don't have an account? <a href="/register">Create one free</a>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

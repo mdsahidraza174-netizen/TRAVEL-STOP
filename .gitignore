@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environment
+venv/
+.env/
+
+# Node (agar use ho)
+node_modules/
+
+# System files
+.DS_Store
+
+# Secrets
+.env

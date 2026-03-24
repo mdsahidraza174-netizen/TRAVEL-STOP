@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Bookings – TravelStop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    :root{
+      --bg:#f7f8fa;--surface:#fff;--border:#e4e8ef;
+      --text:#1a1f2e;--text2:#5a6478;--text3:#9aa3b2;
+      --primary:#1a56db;--green:#059669;--amber:#e8930a;--red:#dc2626;
+      --shadow:0 4px 16px rgba(0,0,0,.08);
+    }
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+    /* NAVBAR */
+    .navbar{height:56px;background:var(--surface);border-bottom:1px solid var(--border);
+      display:flex;align-items:center;padding:0 1.5rem;position:sticky;top:0;z-index:500;
+      box-shadow:0 1px 4px rgba(0,0,0,.06);}
+    .nav-brand{font-family:'Syne',sans-serif;font-weight:800;font-size:1.15rem;color:var(--text);text-decoration:none;}
+    .nav-brand span{color:var(--primary);}
+    .nav-links{display:flex;gap:.5rem;align-items:center;margin-left:auto;}
+    .nav-links a{font-size:.85rem;font-weight:500;color:var(--text2);text-decoration:none;
+      padding:.35rem .75rem;border-radius:6px;transition:all .15s;}
+    .nav-links a:hover{background:var(--bg);color:var(--text);}
+    .nav-links a.active{color:var(--primary);font-weight:600;}
+    .nav-links a.btn-nav{background:var(--primary);color:#fff;font-weight:600;}
+    .nav-links a.btn-nav:hover{background:#1648c0;}
+
+    /* NOTIFICATION BELL */
+    .notif-bell{position:relative;cursor:pointer;padding:.35rem .5rem;border-radius:6px;
+      transition:background .15s;display:flex;align-items:center;color:var(--text2);}
+    .notif-bell:hover{background:var(--bg);}
+    .notif-count{position:absolute;top:2px;right:2px;background:var(--red);color:#fff;
+      font-size:.58rem;font-weight:700;width:16px;height:16px;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;
+      border:2px solid var(--surface);}
+    .notif-count.hidden{display:none;}
+
+    /* NOTIFICATION DROPDOWN */
+    .notif-dropdown{position:absolute;top:56px;right:1rem;width:320px;
+      background:var(--surface);border:1.5px solid var(--border);border-radius:14px;
+      box-shadow:0 8px 32px rgba(0,0,0,.13);z-index:1000;display:none;}
+    .notif-dropdown.open{display:block;}
+    .notif-header{padding:.9rem 1.1rem .7rem;border-bottom:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between;}
+    .notif-header h3{font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;}
+    .notif-clear{font-size:.75rem;color:var(--primary);cursor:pointer;font-weight:600;background:none;border:none;}
+    .notif-list{max-height:320px;overflow-y:auto;}
+    .notif-item{padding:.85rem 1.1rem;border-bottom:1px solid #f0f2f5;
+      display:flex;align-items:flex-start;gap:.75rem;}
+    .notif-item:last-child{border-bottom:none;}
+    .notif-item.unread{background:#f8faff;}
+    .notif-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+    .nd-confirmed{background:var(--green);}
+    .nd-rejected{background:var(--red);}
+    .nd-pending{background:var(--amber);}
+    .notif-body{flex:1;}
+    .notif-title{font-size:.83rem;font-weight:600;color:var(--text);margin-bottom:.2rem;}
+    .notif-time{font-size:.72rem;color:var(--text3);}
+    .notif-empty{padding:2rem;text-align:center;color:var(--text3);font-size:.85rem;}
+
+    /* PAGE */
+    .page{max-width:860px;margin:0 auto;padding:2.5rem 1.5rem 4rem;}
+    .page-header{margin-bottom:2rem;}
+    .page-header h1{font-family:'Syne',sans-serif;font-size:1.75rem;font-weight:800;margin-bottom:.35rem;}
+    .page-header p{color:var(--text2);font-size:.92rem;}
+
+    /* TABS */
+    .page-tabs{display:flex;gap:.35rem;background:var(--surface);border:1px solid var(--border);
+      border-radius:10px;padding:.3rem;margin-bottom:2rem;width:fit-content;}
+    .ptab{background:transparent;border:none;padding:.45rem 1.1rem;border-radius:7px;
+      font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;color:var(--text3);
+      cursor:pointer;transition:all .15s;}
+    .ptab.active{background:var(--surface);color:var(--primary);
+      box-shadow:0 1px 6px rgba(0,0,0,.1);}
+    .ptab:hover:not(.active){color:var(--text2);}
+    .tab-count{background:var(--bg);border:1px solid var(--border);border-radius:20px;
+      padding:.1rem .45rem;font-size:.7rem;margin-left:.3rem;}
+    .ptab.active .tab-count{background:#eff6ff;border-color:#bfdbfe;color:var(--primary);}
+
+    /* TAB PANELS */
+    .tab-panel{display:none;}
+    .tab-panel.active{display:block;}
+
+    /* BOOKING CARDS */
+    .booking-grid{display:grid;gap:.85rem;}
+    .booking-card{background:var(--surface);border:1.5px solid var(--border);
+      border-radius:12px;padding:1.2rem 1.4rem;transition:box-shadow .15s;}
+    .booking-card:hover{box-shadow:var(--shadow);}
+    .booking-card.status-confirmed{border-left:4px solid var(--green);}
+    .booking-card.status-pending{border-left:4px solid var(--amber);}
+    .booking-card.status-rejected{border-left:4px solid var(--red);opacity:.7;}
+
+    .bc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:.75rem;}
+    .bc-info{flex:1;}
+    .bc-place{font-family:'Syne',sans-serif;font-size:.97rem;font-weight:700;color:var(--text);margin-bottom:.3rem;}
+    .bc-meta{display:flex;gap:.65rem;flex-wrap:wrap;font-size:.78rem;color:var(--text2);}
+    .bc-meta span{display:flex;align-items:center;gap:.25rem;}
+
+    .status-badge{display:inline-flex;align-items:center;gap:.35rem;
+      font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+      padding:.25rem .7rem;border-radius:6px;flex-shrink:0;}
+    .sb-pending{background:#fef3c7;color:#92400e;}
+    .sb-confirmed{background:#d1fae5;color:#065f46;}
+    .sb-rejected{background:#fee2e2;color:#991b1b;}
+
+    .bc-footer{display:flex;align-items:center;justify-content:space-between;
+      padding-top:.75rem;border-top:1px solid #f0f2f5;margin-top:.5rem;}
+    .bc-id{font-size:.75rem;color:var(--text3);}
+    .bc-type-chip{background:var(--bg);border:1px solid var(--border);border-radius:5px;
+      padding:.18rem .55rem;font-size:.72rem;font-weight:600;color:var(--text2);}
+
+    .btn-pay-card{background:var(--green);color:#fff;border:none;padding:.38rem .9rem;
+      border-radius:7px;font-size:.78rem;font-weight:700;cursor:pointer;
+      font-family:'DM Sans',sans-serif;transition:background .15s;
+      display:flex;align-items:center;gap:.3rem;}
+    .btn-pay-card:hover{background:#047857;}
+
+    /* EMPTY STATE */
+    .empty-state{text-align:center;padding:3rem;color:var(--text3);
+      border:1.5px dashed var(--border);border-radius:12px;background:var(--surface);}
+    .empty-state svg{margin-bottom:.75rem;opacity:.35;}
+    .empty-state p{font-size:.88rem;line-height:1.6;}
+    .empty-state a{color:var(--primary);text-decoration:none;font-weight:600;}
+
+    /* PENDING ALERT BAR */
+    .pending-bar{background:#fffbeb;border:1.5px solid #fde68a;border-radius:10px;
+      padding:.8rem 1.1rem;display:flex;align-items:center;gap:.75rem;
+      margin-bottom:1.5rem;font-size:.85rem;color:#92400e;}
+    .pending-bar svg{flex-shrink:0;color:var(--amber);}
+
+    /* TOAST */
+    .toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--text);color:#fff;
+      padding:.75rem 1.2rem;border-radius:9px;font-size:.85rem;font-weight:500;
+      box-shadow:var(--shadow);z-index:9999;opacity:0;transform:translateY(8px);
+      transition:all .25s;pointer-events:none;max-width:300px;}
+    .toast.show{opacity:1;transform:translateY(0);}
+    .toast.success{background:var(--green);}
+    .toast.error{background:var(--red);}
+    .toast.info{background:var(--primary);}
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a class="nav-brand" href="/">Travel<span>Stop</span></a>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    {% if user %}
+      <a href="/contributions">Contributions</a>
+      <a href="/bookings" class="active">My Bookings</a>
+      <!-- NOTIFICATION BELL -->
+      <div class="notif-bell" onclick="toggleNotif()" title="Notifications">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <span class="notif-count hidden" id="notif-count">0</span>
+      </div>
+      <a href="/logout" class="btn-nav">Logout</a>
+    {% else %}
+      <a href="/login">Login</a>
+      <a href="/register" class="btn-nav">Register</a>
+    {% endif %}
+  </div>
+</nav>
+
+<!-- NOTIFICATION DROPDOWN -->
+<div class="notif-dropdown" id="notif-dropdown">
+  <div class="notif-header">
+    <h3>Notifications</h3>
+    <button class="notif-clear" onclick="clearNotifs()">Clear all</button>
+  </div>
+  <div class="notif-list" id="notif-list">
+    <div class="notif-empty" id="notif-empty">No notifications yet</div>
+  </div>
+</div>
+
+<div class="page">
+  <div class="page-header">
+    <h1>My Bookings</h1>
+    <p>Track all your reservations — pending, confirmed, and rejected.</p>
+  </div>
+
+  {% set pending   = bookings | selectattr('status','eq','pending')   | list %}
+  {% set confirmed = bookings | selectattr('status','eq','confirmed') | list %}
+  {% set rejected  = bookings | selectattr('status','eq','rejected')  | list %}
+
+  <!-- Pending alert -->
+  {% if pending %}
+  <div class="pending-bar">
+    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+    </svg>
+    <span>You have <strong>{{ pending|length }} pending</strong> booking{{ 's' if pending|length != 1 else '' }} — waiting for owner confirmation.</span>
+  </div>
+  {% endif %}
+
+  <!-- TABS -->
+  <div class="page-tabs">
+    <button class="ptab active" onclick="switchTab('all', this)">
+      All <span class="tab-count">{{ bookings|length }}</span>
+    </button>
+    <button class="ptab" onclick="switchTab('pending', this)">
+      Pending <span class="tab-count">{{ pending|length }}</span>
+    </button>
+    <button class="ptab" onclick="switchTab('confirmed', this)">
+      Confirmed <span class="tab-count">{{ confirmed|length }}</span>
+    </button>
+    <button class="ptab" onclick="switchTab('rejected', this)">
+      Rejected <span class="tab-count">{{ rejected|length }}</span>
+    </button>
+  </div>
+
+  <!-- ALL -->
+  <div class="tab-panel active" id="panel-all">
+    {% if bookings %}
+    <div class="booking-grid">
+      {% for b in bookings %}
+      <div class="booking-card status-{{ b.status }}">
+        <div class="bc-top">
+          <div class="bc-info">
+            <div class="bc-place">{{ b.place_name }}</div>
+            <div class="bc-meta">
+              <span>
+                <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                {{ b.date }}
+              </span>
+              <span>
+                <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                {{ b.time }}
+              </span>
+              <span>{{ b.place_type.replace('_',' ') }}</span>
+            </div>
+          </div>
+          <span class="status-badge sb-{{ b.status }}">
+            {% if b.status == 'confirmed' %}&#10003;{% elif b.status == 'rejected' %}&#10007;{% else %}&#9679;{% endif %}
+            {{ b.status | capitalize }}
+          </span>
+        </div>
+        <div class="bc-footer">
+          <div style="display:flex;gap:.5rem;align-items:center;">
+            <span class="bc-id">Booking #{{ b.id }}</span>
+            <span class="bc-type-chip">{{ b.type_option }}</span>
+          </div>
+          {% if b.status == 'confirmed' %}
+          <button class="btn-pay-card" onclick="payNow({{ b.id }})">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            Pay Now
+          </button>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <svg width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <p>No bookings yet.<br><a href="/">Search a route</a> and book a food point or rest stop.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- PENDING -->
+  <div class="tab-panel" id="panel-pending">
+    {% if pending %}
+    <div class="booking-grid">
+      {% for b in pending %}
+      <div class="booking-card status-pending">
+        <div class="bc-top">
+          <div class="bc-info">
+            <div class="bc-place">{{ b.place_name }}</div>
+            <div class="bc-meta">
+              <span>{{ b.date }}</span><span>{{ b.time }}</span>
+              <span>{{ b.place_type.replace('_',' ') }}</span>
+            </div>
+          </div>
+          <span class="status-badge sb-pending">&#9679; Pending</span>
+        </div>
+        <div class="bc-footer">
+          <span class="bc-id">Booking #{{ b.id }} &nbsp;·&nbsp; {{ b.type_option }}</span>
+          <span style="font-size:.75rem;color:var(--text3)">Waiting for owner</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <svg width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      <p>No pending bookings.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- CONFIRMED -->
+  <div class="tab-panel" id="panel-confirmed">
+    {% if confirmed %}
+    <div class="booking-grid">
+      {% for b in confirmed %}
+      <div class="booking-card status-confirmed">
+        <div class="bc-top">
+          <div class="bc-info">
+            <div class="bc-place">{{ b.place_name }}</div>
+            <div class="bc-meta">
+              <span>{{ b.date }}</span><span>{{ b.time }}</span>
+              <span>{{ b.place_type.replace('_',' ') }}</span>
+            </div>
+          </div>
+          <span class="status-badge sb-confirmed">&#10003; Confirmed</span>
+        </div>
+        <div class="bc-footer">
+          <span class="bc-id">Booking #{{ b.id }} &nbsp;·&nbsp; {{ b.type_option }}</span>
+          <button class="btn-pay-card" onclick="payNow({{ b.id }})">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            Pay Now
+          </button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <svg width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/></svg>
+      <p>No confirmed bookings yet.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- REJECTED -->
+  <div class="tab-panel" id="panel-rejected">
+    {% if rejected %}
+    <div class="booking-grid">
+      {% for b in rejected %}
+      <div class="booking-card status-rejected">
+        <div class="bc-top">
+          <div class="bc-info">
+            <div class="bc-place">{{ b.place_name }}</div>
+            <div class="bc-meta">
+              <span>{{ b.date }}</span><span>{{ b.time }}</span>
+            </div>
+          </div>
+          <span class="status-badge sb-rejected">&#10007; Rejected</span>
+        </div>
+        <div class="bc-footer">
+          <span class="bc-id">Booking #{{ b.id }}</span>
+          <a href="/" style="font-size:.78rem;color:var(--primary);font-weight:600;text-decoration:none;">Book Again</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <svg width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      <p>No rejected bookings.</p>
+    </div>
+    {% endif %}
+  </div>
+
+</div><!-- /page -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Notification storage (localStorage) ────────
+const NOTIF_KEY = 'ts_notifications';
+
+function getNotifs() {
+  try { return JSON.parse(localStorage.getItem(NOTIF_KEY)) || []; }
+  catch { return []; }
+}
+function saveNotifs(list) {
+  localStorage.setItem(NOTIF_KEY, JSON.stringify(list));
+}
+function addNotif(title, type) {
+  const list = getNotifs();
+  list.unshift({ title, type, time: new Date().toLocaleTimeString(), unread: true });
+  if (list.length > 20) list.pop();
+  saveNotifs(list);
+  renderNotifs();
+}
+function clearNotifs() {
+  saveNotifs([]);
+  renderNotifs();
+}
+
+function renderNotifs() {
+  const list  = getNotifs();
+  const el    = document.getElementById('notif-list');
+  const count = document.getElementById('notif-count');
+  const empty = document.getElementById('notif-empty');
+  const unread = list.filter(n => n.unread).length;
+
+  if (unread > 0) {
+    count.textContent = unread > 9 ? '9+' : unread;
+    count.classList.remove('hidden');
+  } else {
+    count.classList.add('hidden');
+  }
+
+  if (!list.length) {
+    el.innerHTML = '<div class="notif-empty">No notifications yet</div>';
+    return;
+  }
+
+  el.innerHTML = list.map(n => `
+    <div class="notif-item ${n.unread ? 'unread' : ''}">
+      <div class="notif-dot nd-${n.type}"></div>
+      <div class="notif-body">
+        <div class="notif-title">${n.title}</div>
+        <div class="notif-time">${n.time}</div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleNotif() {
+  const dd = document.getElementById('notif-dropdown');
+  dd.classList.toggle('open');
+  // Mark all as read when opened
+  const list = getNotifs().map(n => ({ ...n, unread: false }));
+  saveNotifs(list);
+  renderNotifs();
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', e => {
+  const dd   = document.getElementById('notif-dropdown');
+  const bell = document.querySelector('.notif-bell');
+  if (!dd.contains(e.target) && !bell.contains(e.target)) {
+    dd.classList.remove('open');
+  }
+});
+
+// ── Tab switcher ───────────────────────────────
+function switchTab(tab, btn) {
+  document.querySelectorAll('.ptab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-' + tab).classList.add('active');
+}
+
+// ── Pay ────────────────────────────────────────
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+function payNow(id) {
+  window.location.href = `upi://pay?pa=travelstop@upi&pn=TravelStop&am=50&cu=INR&tn=Booking_${id}`;
+  setTimeout(() => showToast('UPI app opened. Demo payment — no real charge.', 'info'), 800);
+}
+
+// ── Polling — check pending bookings status ────
+const pendingIds = {{ pending | map(attribute='id') | list | tojson }};
+
+async function pollBookings() {
+  for (const id of pendingIds) {
+    try {
+      const res  = await fetch(`/api/booking-status/${id}`);
+      const data = await res.json();
+      if (data.status === 'confirmed') {
+        addNotif(`Booking #${id} confirmed! You can now pay.`, 'confirmed');
+        showToast(`Booking #${id} confirmed by owner!`, 'success');
+      } else if (data.status === 'rejected') {
+        addNotif(`Booking #${id} was rejected by owner.`, 'rejected');
+        showToast(`Booking #${id} was rejected.`, 'error');
+      }
+    } catch {}
+  }
+}
+
+// ── Init ───────────────────────────────────────
+renderNotifs();
+
+// Poll every 12 seconds if there are pending bookings
+if (pendingIds.length > 0) {
+  pollBookings(); // check immediately on load
+  setInterval(pollBookings, 12000);
+}
+</script>
+</body>
+</html>

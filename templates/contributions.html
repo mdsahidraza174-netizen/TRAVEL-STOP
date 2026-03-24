@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Contributions – TravelStop</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin:0;padding:0;box-sizing:border-box; }
+    :root {
+      --bg:#f7f8fa;--surface:#fff;--border:#e4e8ef;--text:#1a1f2e;
+      --text2:#5a6478;--text3:#9aa3b2;--primary:#1a56db;--amber:#e8930a;
+      --green:#059669;--red:#dc2626;--radius:10px;--nav-h:56px;
+      --shadow:0 4px 16px rgba(0,0,0,.08);
+    }
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+    .navbar{height:var(--nav-h);background:var(--surface);border-bottom:1px solid var(--border);
+      display:flex;align-items:center;gap:1rem;padding:0 1.5rem;position:sticky;top:0;z-index:500;
+      box-shadow:0 1px 4px rgba(0,0,0,.06);}
+    .nav-brand{font-family:'Syne',sans-serif;font-weight:800;font-size:1.15rem;color:var(--text);text-decoration:none;}
+    .nav-brand span{color:var(--primary);}
+    .nav-sep{width:1px;height:20px;background:var(--border);}
+    .nav-links{display:flex;gap:.75rem;align-items:center;margin-left:auto;}
+    .nav-links a{font-size:.85rem;font-weight:500;color:var(--text2);text-decoration:none;
+      padding:.35rem .75rem;border-radius:6px;transition:all .15s;}
+    .nav-links a:hover{background:var(--bg);color:var(--text);}
+    .nav-links a.active{color:var(--primary);font-weight:600;}
+    .nav-links a.btn-nav{background:var(--primary);color:#fff;font-weight:600;}
+    .nav-links a.btn-nav:hover{background:#1648c0;}
+    .page{max-width:860px;margin:0 auto;padding:2.5rem 1.5rem 4rem;}
+    .page-header{margin-bottom:2rem;}
+    .page-header h1{font-family:'Syne',sans-serif;font-size:1.75rem;font-weight:800;color:var(--text);margin-bottom:.35rem;}
+    .page-header p{color:var(--text2);font-size:.95rem;line-height:1.6;}
+    .card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;
+      padding:2rem;margin-bottom:2rem;box-shadow:var(--shadow);}
+    .card-title{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;color:var(--text);
+      margin-bottom:1.5rem;display:flex;align-items:center;gap:.55rem;}
+    .card-title-icon{width:30px;height:30px;border-radius:8px;background:#eff6ff;color:var(--primary);
+      display:flex;align-items:center;justify-content:center;}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+    .span2{grid-column:1/-1;}
+    .field{display:flex;flex-direction:column;gap:.4rem;}
+    .field label{font-size:.76rem;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--text3);}
+    .field input,.field select,.field textarea{background:var(--bg);border:1.5px solid var(--border);
+      border-radius:8px;padding:.65rem .9rem;color:var(--text);font-family:'DM Sans',sans-serif;
+      font-size:.9rem;outline:none;transition:border-color .15s;width:100%;}
+    .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);background:var(--surface);}
+    .field input::placeholder,.field textarea::placeholder{color:var(--text3);}
+    .field textarea{resize:vertical;min-height:72px;}
+    .star-widget{display:flex;gap:.25rem;}
+    .star-widget button{background:none;border:none;cursor:pointer;font-size:1.4rem;color:#d1d5db;
+      transition:color .1s,transform .1s;line-height:1;}
+    .star-widget button.lit{color:#f59e0b;}
+    .star-widget button:hover{transform:scale(1.2);}
+    .loc-tabs{display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap;}
+    .loc-tab{background:var(--bg);border:1.5px solid var(--border);color:var(--text2);
+      padding:.38rem .9rem;border-radius:20px;font-size:.8rem;font-weight:600;cursor:pointer;
+      transition:all .15s;font-family:'DM Sans',sans-serif;}
+    .loc-tab.active{background:#eff6ff;border-color:var(--primary);color:var(--primary);}
+    .loc-panel{display:none;}
+    .loc-panel.active{display:block;}
+    .loc-row{display:flex;gap:.6rem;}
+    .loc-row input{flex:1;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;
+      padding:.65rem .9rem;font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--text);outline:none;transition:border-color .15s;}
+    .loc-row input:focus{border-color:var(--primary);}
+    .loc-row input::placeholder{color:var(--text3);}
+    .btn-icon{background:var(--primary);color:#fff;border:none;padding:.65rem 1.1rem;border-radius:8px;
+      cursor:pointer;font-size:.85rem;font-weight:600;font-family:'DM Sans',sans-serif;white-space:nowrap;
+      display:flex;align-items:center;gap:.35rem;transition:background .15s;}
+    .btn-icon:hover{background:#1648c0;}
+    .btn-icon:disabled{opacity:.55;cursor:not-allowed;}
+    .loc-status{margin-top:.6rem;font-size:.82rem;display:flex;align-items:center;gap:.4rem;}
+    .loc-status.ok{color:var(--green);} .loc-status.err{color:var(--red);} .loc-status.info{color:var(--text3);}
+    #contrib-map{height:300px;border-radius:10px;border:1.5px solid var(--border);margin-bottom:.6rem;}
+    .map-hint{font-size:.78rem;color:var(--text3);margin-bottom:.75rem;}
+    .coord-box{background:var(--bg);border:1.5px solid var(--border);border-radius:8px;
+      padding:.6rem .9rem;font-size:.82rem;color:var(--text2);display:flex;align-items:center;
+      gap:.5rem;margin-bottom:1.25rem;}
+    .coord-dot{width:8px;height:8px;border-radius:50%;background:var(--text3);flex-shrink:0;}
+    .coord-box.set .coord-dot{background:var(--green);}
+    .coord-box.set{border-color:#86efac;}
+    .btn-submit{background:var(--primary);color:#fff;border:none;padding:.75rem 2rem;border-radius:9px;
+      font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;
+      transition:background .15s,transform .15s;display:flex;align-items:center;gap:.5rem;}
+    .btn-submit:hover{background:#1648c0;transform:translateY(-1px);}
+    .btn-submit:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+    .contrib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;}
+    .contrib-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);
+      padding:1.1rem 1.2rem;transition:box-shadow .15s;}
+    .contrib-card:hover{box-shadow:var(--shadow);}
+    .contrib-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem;margin-bottom:.6rem;}
+    .contrib-card-name{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;color:var(--text);line-height:1.3;}
+    .type-badge{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+      padding:.2rem .55rem;border-radius:5px;white-space:nowrap;flex-shrink:0;}
+    .badge-washroom{background:#dbeafe;color:#1d4ed8;}
+    .badge-food{background:#d1fae5;color:#065f46;}
+    .badge-rest_stop{background:#fef3c7;color:#92400e;}
+    .contrib-card-meta{display:flex;align-items:center;justify-content:space-between;font-size:.8rem;color:var(--text2);}
+    .c-rating{color:#f59e0b;font-weight:600;}
+    .c-date{color:var(--text3);font-size:.75rem;}
+    .empty-state{text-align:center;padding:3rem 1.5rem;color:var(--text3);}
+    .empty-state svg{margin-bottom:1rem;opacity:.4;}
+    .empty-state p{font-size:.9rem;}
+    .toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--text);color:#fff;
+      padding:.7rem 1.2rem;border-radius:9px;font-size:.85rem;font-weight:500;
+      box-shadow:var(--shadow);z-index:9999;opacity:0;transform:translateY(8px);
+      transition:all .25s;pointer-events:none;}
+    .toast.show{opacity:1;transform:translateY(0);}
+    .toast.success{background:var(--green);}
+    .toast.error{background:var(--red);}
+    @media(max-width:600px){
+      .form-grid{grid-template-columns:1fr;}
+      .span2{grid-column:1;}
+      .page{padding:1.5rem 1rem 3rem;}
+      .card{padding:1.25rem;}
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="nav-brand" href="/">Travel<span>Stop</span></a>
+  <div class="nav-sep"></div>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="/contributions" class="active">My Contributions</a>
+    <a href="/logout" class="btn-nav">Logout</a>
+  </div>
+</nav>
+
+<div class="page">
+
+  <div class="page-header">
+    <h1>My Contributions</h1>
+    <p>Add new washrooms, food points, and rest stops to help fellow travellers across India.</p>
+  </div>
+
+  <!-- ADD NEW PLACE -->
+  <div class="card">
+    <div class="card-title">
+      <div class="card-title-icon">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+      </div>
+      Add a New Place
+    </div>
+
+    <div class="form-grid">
+      <div class="field span2">
+        <label>Place Name</label>
+        <input type="text" id="c-name" placeholder="e.g. Clean Washroom near NH-6 Toll Plaza">
+      </div>
+      <div class="field">
+        <label>Type</label>
+        <select id="c-type" onchange="toggleFoodRating(this.value)">
+          <option value="washroom">Washroom</option>
+          <option value="food">Food Point</option>
+          <option value="rest_stop">Rest Stop</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Cleanliness Rating</label>
+        <div class="star-widget" id="stars-clean" data-val="0">
+          <button type="button" onclick="setStars('clean',1)">&#9733;</button>
+          <button type="button" onclick="setStars('clean',2)">&#9733;</button>
+          <button type="button" onclick="setStars('clean',3)">&#9733;</button>
+          <button type="button" onclick="setStars('clean',4)">&#9733;</button>
+          <button type="button" onclick="setStars('clean',5)">&#9733;</button>
+        </div>
+      </div>
+      <div class="field" id="food-rating-field" style="display:none;flex-direction:column;gap:.4rem;">
+        <label>Food Quality Rating</label>
+        <div class="star-widget" id="stars-food" data-val="0">
+          <button type="button" onclick="setStars('food',1)">&#9733;</button>
+          <button type="button" onclick="setStars('food',2)">&#9733;</button>
+          <button type="button" onclick="setStars('food',3)">&#9733;</button>
+          <button type="button" onclick="setStars('food',4)">&#9733;</button>
+          <button type="button" onclick="setStars('food',5)">&#9733;</button>
+        </div>
+      </div>
+      <div class="field span2">
+        <label>Description / Notes <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
+        <textarea id="c-desc" placeholder="e.g. Located behind the petrol pump, well maintained, open 24 hours..."></textarea>
+      </div>
+    </div>
+
+    <!-- LOCATION -->
+    <div style="margin-top:1.25rem">
+      <div class="field" style="margin-bottom:.85rem">
+        <label>Location</label>
+      </div>
+      <div class="loc-tabs">
+        <button class="loc-tab active" onclick="switchLocTab('search',this)">Search Address</button>
+        <button class="loc-tab" onclick="switchLocTab('gps',this)">Use My Location</button>
+        <button class="loc-tab" onclick="switchLocTab('map',this)">Click on Map</button>
+      </div>
+
+      <div class="loc-panel active" id="loc-search">
+        <div class="loc-row">
+          <input type="text" id="addr-input" placeholder="Enter place name or address, e.g. Durg Bus Stand"
+                 onkeydown="if(event.key==='Enter') geocodeAddress()">
+          <button class="btn-icon" onclick="geocodeAddress()" id="addr-btn">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+            Search
+          </button>
+        </div>
+        <div class="loc-status info" id="addr-status">Type an address and click Search</div>
+      </div>
+
+      <div class="loc-panel" id="loc-gps">
+        <button class="btn-icon" onclick="getGPS()" id="gps-btn">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/><circle cx="12" cy="9" r="2.5"/>
+          </svg>
+          Get Current Location
+        </button>
+        <div class="loc-status info" id="gps-status">Click the button to detect your location</div>
+      </div>
+
+      <div class="loc-panel" id="loc-map">
+        <p class="map-hint">Click anywhere on the map to pin the location.</p>
+        <div id="contrib-map"></div>
+      </div>
+    </div>
+
+    <div class="coord-box" id="coord-box">
+      <div class="coord-dot"></div>
+      <span id="coord-text">No location selected yet</span>
+    </div>
+
+    <button class="btn-submit" onclick="submitContribution()" id="submit-btn">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12l7 7 7-7"/>
+      </svg>
+      Add Contribution
+    </button>
+  </div>
+
+  <!-- PREVIOUS CONTRIBUTIONS -->
+  <div class="card">
+    <div class="card-title">
+      <div class="card-title-icon" style="background:#f0fdf4;color:var(--green)">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+      </div>
+      My Previous Contributions
+      <span style="margin-left:auto;background:var(--bg);border:1px solid var(--border);
+        border-radius:20px;padding:.2rem .7rem;font-size:.78rem;font-weight:600;color:var(--text2);">
+        {{ contributions|length }} place{{ 's' if contributions|length != 1 else '' }}
+      </span>
+    </div>
+
+    {% if contributions %}
+    <div class="contrib-grid">
+      {% for c in contributions %}
+      <div class="contrib-card">
+        <div class="contrib-card-top">
+          <div class="contrib-card-name">{{ c.name }}</div>
+          <span class="type-badge badge-{{ c.type }}">{{ c.type.replace('_',' ') }}</span>
+        </div>
+        <div class="contrib-card-meta">
+          <span class="c-rating">
+            {% for i in range(c.rating|round|int) %}&#9733;{% endfor %}
+            {% for i in range(5 - c.rating|round|int) %}&#9734;{% endfor %}
+            {{ c.rating }}
+          </span>
+          <span class="c-date">{{ c.date_added }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24">
+        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+      </svg>
+      <p>You have not added any places yet.<br>Use the form above to make your first contribution.</p>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+let selectedLat=null,selectedLng=null,contribMap=null,contribMarker=null,mapInited=false;
+
+function showToast(msg,type='success'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className=`toast ${type} show`;
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+function setStars(group,val){
+  const w=document.getElementById(`stars-${group}`);
+  w.dataset.val=val;
+  w.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('lit',i<val));
+}
+function toggleFoodRating(val){
+  const f=document.getElementById('food-rating-field');
+  f.style.display=val==='food'?'flex':'none';
+}
+function switchLocTab(tab,btn){
+  document.querySelectorAll('.loc-tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.loc-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('loc-'+tab).classList.add('active');
+  if(tab==='map'&&!mapInited) initContribMap();
+}
+function setCoords(lat,lng){
+  selectedLat=parseFloat(lat).toFixed(6);
+  selectedLng=parseFloat(lng).toFixed(6);
+  const box=document.getElementById('coord-box');
+  box.classList.add('set');
+  document.getElementById('coord-text').textContent=`Lat: ${selectedLat},  Lng: ${selectedLng}`;
+  if(mapInited){
+    const ll=[parseFloat(selectedLat),parseFloat(selectedLng)];
+    if(contribMarker) contribMap.removeLayer(contribMarker);
+    contribMarker=L.marker(ll).addTo(contribMap);
+    contribMap.setView(ll,14);
+  }
+}
+async function geocodeAddress(){
+  const query=document.getElementById('addr-input').value.trim();
+  if(!query) return;
+  const btn=document.getElementById('addr-btn');
+  const status=document.getElementById('addr-status');
+  btn.disabled=true; btn.textContent='Searching...';
+  status.className='loc-status info'; status.textContent='Looking up address...';
+  try{
+    const res=await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=1`,
+      {headers:{'Accept-Language':'en'}});
+    const data=await res.json();
+    if(!data.length){
+      status.className='loc-status err'; status.textContent='Address not found. Try a more specific name.';
+    } else {
+      setCoords(data[0].lat,data[0].lon);
+      status.className='loc-status ok';
+      status.textContent='Found: '+data[0].display_name.split(',').slice(0,3).join(', ');
+    }
+  } catch {
+    status.className='loc-status err'; status.textContent='Network error. Please try again.';
+  }
+  btn.disabled=false;
+  btn.innerHTML='<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg> Search';
+}
+function getGPS(){
+  if(!navigator.geolocation){
+    document.getElementById('gps-status').className='loc-status err';
+    document.getElementById('gps-status').textContent='Geolocation not supported.'; return;
+  }
+  const btn=document.getElementById('gps-btn');
+  const status=document.getElementById('gps-status');
+  btn.disabled=true; btn.textContent='Detecting...';
+  status.className='loc-status info'; status.textContent='Accessing GPS...';
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      setCoords(pos.coords.latitude,pos.coords.longitude);
+      status.className='loc-status ok';
+      status.textContent=`Location detected (accuracy \u00b1${Math.round(pos.coords.accuracy)}m)`;
+      btn.disabled=false;
+      btn.innerHTML='<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/><circle cx="12" cy="9" r="2.5"/></svg> Get Current Location';
+    },
+    ()=>{
+      status.className='loc-status err';
+      status.textContent='Could not access location. Please allow GPS permissions.';
+      btn.disabled=false;
+      btn.innerHTML='<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/><circle cx="12" cy="9" r="2.5"/></svg> Get Current Location';
+    }
+  );
+}
+function initContribMap(){
+  mapInited=true;
+  contribMap=L.map('contrib-map').setView([22.0,80.0],6);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {attribution:'&copy; OpenStreetMap contributors'}).addTo(contribMap);
+  contribMap.on('click',e=>setCoords(e.latlng.lat,e.latlng.lng));
+}
+async function submitContribution(){
+  const name=document.getElementById('c-name').value.trim();
+  const type=document.getElementById('c-type').value;
+  const cRating=parseInt(document.getElementById('stars-clean').dataset.val)||0;
+  const fRating=parseInt(document.getElementById('stars-food').dataset.val)||0;
+  const desc=document.getElementById('c-desc').value.trim();
+  if(!name)        return showToast('Please enter a place name.','error');
+  if(!selectedLat) return showToast('Please select a location first.','error');
+  const rating=type==='food'&&fRating ? parseFloat(((cRating+fRating)/2).toFixed(1)) : cRating||0;
+  const btn=document.getElementById('submit-btn');
+  btn.disabled=true; btn.textContent='Submitting...';
+  try{
+    const res=await fetch('/api/contribute',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name,type,latitude:parseFloat(selectedLat),
+        longitude:parseFloat(selectedLng),rating,description:desc})
+    });
+    const data=await res.json();
+    if(data.error){showToast(data.error,'error');return;}
+    showToast('Place added successfully!','success');
+    setTimeout(()=>location.reload(),1500);
+  } catch { showToast('Network error. Please try again.','error'); }
+  finally{
+    btn.disabled=false;
+    btn.innerHTML='<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg> Add Contribution';
+  }
+}
+</script>
+</body>
+</html>

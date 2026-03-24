@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TravelStop – Find Clean Stops Along Your Route</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      /* Clean, minimal color palette matching Login/Register */
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --border: #dadce0;
+      --text: #202124;
+      --text2: #5f6368;
+      --text3: #80868b;
+      --primary: #1a73e8;
+      --primary-dk: #174ea6;
+      --primary-lt: #e8f0fe;
+      --amber: #f9ab00;
+      --green: #1e8e3e;
+      --radius: 8px; /* Professional tighter radius */
+      --shadow: 0 1px 3px rgba(60,64,67,0.08), 0 1px 2px rgba(60,64,67,0.04);
+      --shadow-lg: 0 4px 6px rgba(60,64,67,0.1), 0 1px 3px rgba(60,64,67,0.08);
+    }
+
+    html { scroll-behavior: smooth; }
+    body { 
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    button { cursor: pointer; }
+
+    /* ─── NAVBAR ─────────────────────────────── */
+    .navbar {
+      height: 64px; 
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex; 
+      align-items: center;
+      padding: 0 2rem;
+      position: sticky; 
+      top: 0; 
+      z-index: 900;
+    }
+    .nav-brand {
+      font-size: 1.25rem; 
+      font-weight: 600;
+      color: var(--text); 
+      text-decoration: none;
+      letter-spacing: -0.5px; 
+    }
+    .nav-brand span { color: var(--primary); }
+    .nav-spacer { flex: 1; }
+    .nav-links { display: flex; gap: 0.5rem; align-items: center; }
+    .nav-links a {
+      font-size: 0.9rem; 
+      font-weight: 500;
+      color: var(--text2); 
+      text-decoration: none;
+      padding: 0.5rem 1rem; 
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); background: #f1f3f4; }
+    .nav-links a.btn-nav {
+      background: transparent; 
+      color: var(--primary);
+      border: 1px solid var(--border);
+      margin-left: 0.5rem;
+    }
+    .nav-links a.btn-nav:hover { background: #f8f9fa; border-color: var(--primary); }
+
+    /* ─── HERO ───────────────────────────────── */
+    .hero {
+      position: relative;
+      min-height: 540px;
+      display: flex; 
+      align-items: center;
+      overflow: hidden;
+      background: var(--text); /* Solid dark fallback */
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(to right, rgba(32,33,36,0.9) 0%, rgba(32,33,36,0.6) 100%),
+        url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1800&q=85')
+        center / cover no-repeat;
+    }
+
+    .hero-content {
+      position: relative; z-index: 1;
+      max-width: 1200px; margin: 0 auto;
+      padding: 4rem 2rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+      width: 100%;
+    }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 16px;
+      color: #fff; font-size: 0.8rem; font-weight: 500;
+      padding: 0.35rem 1rem; margin-bottom: 1.5rem;
+    }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: #81c995; }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 4vw, 3.2rem);
+      font-weight: 600; line-height: 1.15;
+      letter-spacing: -1px; color: #fff;
+      margin-bottom: 1.2rem;
+    }
+    .hero h1 em { font-style: normal; color: #8ab4f8; }
+
+    .hero-sub {
+      font-size: 1rem; color: #e8eaed;
+      line-height: 1.6; margin-bottom: 2rem;
+      max-width: 440px;
+    }
+
+    .hero-stats { display: flex; gap: 2.5rem; flex-wrap: wrap; }
+    .stat-val { font-size: 1.5rem; font-weight: 600; color: #fff; line-height: 1; }
+    .stat-label { font-size: 0.85rem; color: #bdc1c6; margin-top: 0.4rem; }
+
+    /* ─── SEARCH CARD ────────────────────────── */
+    .search-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+    }
+
+    .search-card-title {
+      font-size: 0.9rem; font-weight: 600;
+      color: var(--text); margin-bottom: 1.25rem;
+    }
+
+    .s-tabs {
+      display: flex; gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.5rem;
+    }
+    .s-tab {
+      background: transparent; border: none;
+      padding: 0.5rem 0.75rem; border-radius: 4px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.85rem; font-weight: 500;
+      color: var(--text2); cursor: pointer;
+      transition: all 0.2s; 
+    }
+    .s-tab.active { background: var(--primary-lt); color: var(--primary); }
+    .s-tab:hover:not(.active) { background: #f1f3f4; color: var(--text); }
+
+    .s-panel { display: none; }
+    .s-panel.active { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end; }
+
+    .s-field { flex: 1; min-width: 140px; display: flex; flex-direction: column; gap: 0.4rem; }
+    .s-field label { font-size: 0.85rem; font-weight: 500; color: var(--text); }
+    .s-field input {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 4px; padding: 0.75rem 1rem;
+      font-family: 'Poppins', sans-serif; font-size: 0.95rem; color: var(--text);
+      outline: none; transition: border-color 0.2s, box-shadow 0.2s; width: 100%;
+    }
+    .s-field input:focus { 
+      border-color: var(--primary); 
+      box-shadow: inset 0 0 0 1px var(--primary); 
+    }
+    .s-field input::placeholder { color: var(--text3); }
+    .s-field input[readonly] { cursor: default; background: #f1f3f4; color: var(--text2); }
+
+    .btn-go {
+      background: var(--primary); color: #fff; border: none;
+      padding: 0.75rem 1.5rem; border-radius: 4px;
+      font-family: 'Poppins', sans-serif; font-size: 0.95rem; font-weight: 500;
+      cursor: pointer; white-space: nowrap;
+      display: flex; align-items: center; gap: 0.5rem;
+      transition: background 0.2s; flex-shrink: 0;
+    }
+    .btn-go:hover { background: var(--primary-dk); }
+    .btn-go:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* ─── HOW IT WORKS ───────────────────────── */
+    .how { max-width: 1100px; margin: 5rem auto; padding: 0 2rem; }
+    .section-tag {
+      display: inline-block;
+      color: var(--primary);
+      font-size: 0.85rem; font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .section-title {
+      font-size: 1.75rem; font-weight: 600;
+      color: var(--text); margin-bottom: 0.5rem;
+      letter-spacing: -0.5px;
+    }
+    .section-sub { font-size: 1rem; color: var(--text2); margin-bottom: 3rem; }
+
+    .steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; }
+
+    .step-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 2rem;
+    }
+    .step-num {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--primary-lt); color: var(--primary);
+      font-size: 0.9rem; font-weight: 600;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1.25rem;
+    }
+    .step-card h3 { font-size: 1.1rem; font-weight: 500; color: var(--text); margin-bottom: 0.5rem; }
+    .step-card p  { font-size: 0.95rem; color: var(--text2); line-height: 1.6; }
+
+    /* ─── FEATURES ───────────────────────────── */
+    .features {
+      background: var(--surface); border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 5rem 2rem;
+    }
+    .feat-inner { max-width: 1100px; margin: 0 auto; }
+    .feat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin-top: 3rem; }
+    
+    .feat-card {
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 2rem; background: var(--surface);
+    }
+    .feat-icon {
+      width: 48px; height: 48px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1.25rem;
+    }
+    .fi-blue  { background: var(--primary-lt); color: var(--primary); }
+    .fi-amber { background: #fef7e0; color: var(--amber); }
+    .fi-green { background: #e6f4ea; color: var(--green); }
+
+    .feat-card h3 { font-size: 1.1rem; font-weight: 500; color: var(--text); margin-bottom: 0.5rem; }
+    .feat-card p  { font-size: 0.95rem; color: var(--text2); line-height: 1.6; }
+
+    /* ─── OWNER BANNER ───────────────────────── */
+    .owner-banner { max-width: 1100px; margin: 5rem auto; padding: 0 2rem; }
+    .owner-box {
+      background: var(--primary); /* Clean Google Blue */
+      border-radius: var(--radius); padding: 3rem;
+      display: flex; align-items: center;
+      justify-content: space-between; gap: 2rem;
+      flex-wrap: wrap;
+    }
+    .owner-left h2 { font-size: 1.5rem; font-weight: 600; color: #fff; margin-bottom: 0.5rem; letter-spacing: -0.5px; }
+    .owner-left p { font-size: 0.95rem; color: rgba(255,255,255,0.9); line-height: 1.6; max-width: 500px; }
+    .owner-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+    
+    .btn-owner-primary {
+      background: #fff; color: var(--primary);
+      text-decoration: none; padding: 0.75rem 1.5rem;
+      border-radius: 4px; font-size: 0.95rem; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+    }
+    .btn-owner-primary:hover { background: #f8f9fa; }
+    .btn-owner-secondary {
+      background: transparent; color: #fff;
+      text-decoration: none; padding: 0.75rem 1.5rem;
+      border-radius: 4px; font-size: 0.95rem; font-weight: 500;
+      border: 1px solid rgba(255,255,255,0.4);
+    }
+    .btn-owner-secondary:hover { background: rgba(255,255,255,0.1); }
+
+    /* ─── FOOTER ─────────────────────────────── */
+    footer {
+      background: var(--surface); color: var(--text2);
+      border-top: 1px solid var(--border);
+      text-align: center; padding: 2.5rem 2rem;
+      font-size: 0.85rem; line-height: 1.8;
+    }
+    footer span { color: var(--text); font-weight: 500; }
+
+    /* ─── RESPONSIVE ─────────────────────────── */
+    @media (max-width: 768px) {
+      .hero-content { grid-template-columns: 1fr; gap: 2rem; padding: 3rem 1.5rem; }
+      .steps { grid-template-columns: 1fr; }
+      .feat-grid { grid-template-columns: 1fr; }
+      .owner-box { padding: 2rem 1.5rem; }
+      .hero-stats { gap: 1.5rem; }
+      .navbar { padding: 0 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="nav-brand" href="/">Travel<span>Stop</span></a>
+  <div class="nav-spacer"></div>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    {% if user %}
+      <a href="/contributions">Contributions</a>
+      <a href="/bookings">My Bookings</a>
+      <a href="/logout" class="btn-nav">Logout</a>
+    {% else %}
+      <a href="/login">Login</a>
+      <a href="/register" class="btn-nav">Register</a>
+    {% endif %}
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+
+    <div class="hero-left">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        Travel Assistance Platform
+      </div>
+      <h1>Find Clean <em>Stops</em><br>Along Your Route</h1>
+      <p class="hero-sub">
+        Locate verified washrooms, food points, and rest areas along any bus route across India — powered by real community data.
+      </p>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-val">500+</div>
+          <div class="stat-label">Verified Stops</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val">50+</div>
+          <div class="stat-label">Bus Routes</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val">4.6★</div>
+          <div class="stat-label">Avg Rating</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="search-card">
+      <div class="search-card-title">Search for your journey</div>
+
+      <div class="s-tabs">
+        <button class="s-tab active" data-panel="p-route">Route</button>
+        <button class="s-tab" data-panel="p-bus">Bus No.</button>
+        <button class="s-tab" data-panel="p-stop">Stop</button>
+        <button class="s-tab" data-panel="p-nearby">Nearby</button>
+      </div>
+
+      <div class="s-panel active" id="p-route">
+        <div class="s-field">
+          <label>From City</label>
+          <input id="from-city" type="text" placeholder="e.g. Raipur"
+                 onkeydown="if(event.key==='Enter') redirectRoute()">
+        </div>
+        <div class="s-field">
+          <label>To City</label>
+          <input id="to-city" type="text" placeholder="e.g. Nagpur"
+                 onkeydown="if(event.key==='Enter') redirectRoute()">
+        </div>
+        <button class="btn-go" onclick="redirectRoute()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+          Search
+        </button>
+      </div>
+
+      <div class="s-panel" id="p-bus">
+        <div class="s-field">
+          <label>Bus Number</label>
+          <input id="bus-number" type="text" placeholder="e.g. CG04AB1234"
+                 onkeydown="if(event.key==='Enter') redirectBus()">
+        </div>
+        <button class="btn-go" onclick="redirectBus()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+          Find Bus
+        </button>
+      </div>
+
+      <div class="s-panel" id="p-stop">
+        <div class="s-field">
+          <label>Stop Name</label>
+          <input id="stop-name" type="text" placeholder="e.g. Bhilai Bus Stand"
+                 onkeydown="if(event.key==='Enter') redirectStop()">
+        </div>
+        <button class="btn-go" onclick="redirectStop()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+          Search
+        </button>
+      </div>
+
+      <div class="s-panel" id="p-nearby">
+        <div class="s-field">
+          <label>Your Location</label>
+          <input type="text" placeholder="GPS will detect automatically" readonly>
+        </div>
+        <button class="btn-go" id="btn-nearby" onclick="redirectNearby()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/>
+            <circle cx="12" cy="9" r="2.5"/>
+          </svg>
+          Find Nearby
+        </button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="how">
+  <div class="section-tag">How it works</div>
+  <h2 class="section-title">Plan your journey in 3 steps</h2>
+  <p class="section-sub">Simple, fast, and completely free for all bus travellers.</p>
+  <div class="steps">
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <h3>Search Your Route</h3>
+      <p>Enter your source and destination city or bus number to instantly find your route on the map.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <h3>Explore Stops</h3>
+      <p>Browse verified washrooms, food points, and rest stops at every bus stop on your route with real ratings.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <h3>Book or Navigate</h3>
+      <p>Reserve a seat at a food stop or rest area, or get directions directly to any facility via Google Maps.</p>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="feat-inner">
+    <div class="section-tag">Features</div>
+    <h2 class="section-title">Built for Indian Bus Travellers</h2>
+    <p class="section-sub">Everything you need for a comfortable journey.</p>
+    <div class="feat-grid">
+      <div class="feat-card">
+        <div class="feat-icon fi-blue">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M3 12l9-9 9 9M5 10v9h5v-5h4v5h5v-9"/>
+          </svg>
+        </div>
+        <h3>Live Route Map</h3>
+        <p>Real road-following routes with all stops and nearby facilities shown on an interactive Leaflet map.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon fi-amber">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+        </div>
+        <h3>Verified Ratings</h3>
+        <p>Community-submitted cleanliness and food quality ratings so you always know what to expect.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon fi-green">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <h3>Community Driven</h3>
+        <p>Add new washrooms, food points, and rest stops to help thousands of fellow travellers every day.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="owner-banner">
+  <div class="owner-box">
+    <div class="owner-left">
+      <h2>Own a Dhaba, Rest Stop, or Washroom?</h2>
+      <p>List your facility on TravelStop and start receiving bookings from thousands of bus travellers passing through every day — completely free to join.</p>
+    </div>
+    <div class="owner-btns">
+      <a href="/contributions" class="btn-owner-primary">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+        Add Your Place
+      </a>
+      <a href="/owner/login" class="btn-owner-secondary">Already an Owner? Login</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>TravelStop</span>    &nbsp;&middot;&nbsp; &copy; 2026 All rights reserved by NRW 
+</footer>
+
+<script>
+document.querySelectorAll('.s-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.s-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.s-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.panel).classList.add('active');
+  });
+});
+
+function redirectRoute() {
+  const from = document.getElementById('from-city').value.trim();
+  const to   = document.getElementById('to-city').value.trim();
+  if (!from || !to) { showErr('Please enter both From and To city.'); return; }
+  window.location.href = `/map?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
+}
+function redirectBus() {
+  const num = document.getElementById('bus-number').value.trim();
+  if (!num) { showErr('Please enter a bus number.'); return; }
+  window.location.href = `/map?bus=${encodeURIComponent(num)}`;
+}
+function redirectStop() {
+  const stop = document.getElementById('stop-name').value.trim();
+  if (!stop) { showErr('Please enter a stop name.'); return; }
+  window.location.href = `/map?stop=${encodeURIComponent(stop)}`;
+}
+function redirectNearby() {
+  if (!navigator.geolocation) { showErr('Geolocation not supported.'); return; }
+  const btn = document.getElementById('btn-nearby');
+  btn.disabled = true; btn.textContent = 'Detecting...';
+  navigator.geolocation.getCurrentPosition(
+    pos => { window.location.href = `/map?nearby=true&lat=${pos.coords.latitude}&lng=${pos.coords.longitude}`; },
+    () => { showErr('Could not detect location. Please allow GPS.'); btn.disabled = false; btn.textContent = 'Find Nearby'; }
+  );
+}
+function showErr(msg) {
+  let el = document.getElementById('_err');
+  if (!el) {
+    el = document.createElement('div'); el.id = '_err';
+    el.style.cssText = 'position:fixed;bottom:1.5rem;right:1.5rem;background:#d93025;color:#fff;padding:.75rem 1.25rem;border-radius:4px;font-size:0.9rem;font-weight:500;box-shadow:0 4px 6px rgba(60,64,67,0.1);z-index:9999;font-family:"Poppins",sans-serif;';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg; el.style.opacity = '1';
+  setTimeout(() => el.style.opacity = '0', 3000);
+}
+</script>
+</body>
+</html>
